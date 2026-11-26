@@ -15,6 +15,8 @@ The lobby desktop is the student's real-time progress channel. A printed bulleti
 | D05 | When and how is the current approver reminded? / 현재 결재자에게 언제 어떤 채널로 알릴까? | Define the threshold, school hours, repeat interval and channel. Use a waiting principal step as the first example. / 교장선생님 결재 대기 건을 예로 기준 시간·학교 운영 시간·재알림 간격·채널을 정한다. |
 | D06 | When may the school authorize exceptional delegation? / 어떤 예외 상황에서 대리 결재를 허용할까? | Discuss prolonged medical leave, designation authority and duration. If enabled, retain both the assigned and acting approvers. / 장기 치료 시 지정 권한과 적용 기간을 논의한다. 적용 시 원래 결재자와 실제 대리 처리자를 함께 기록한다. |
 
+The [initial plan](initial-plan.md) gives D02 its example reviewers and D03 its direct-edit path. / [초기안](initial-plan.md)에서 D02의 결재자 예시와 D03의 결재자 직접 수정 경로를 확인할 수 있다.
+
 ## Recording an outcome · 결정 반영 방법
 
 Keep the ID. Add the date, agreed rule and its reason under that ID, then update the workflow and handoff. If an agreement changes, retain the earlier dated outcome and link the replacement. / ID를 유지하고 결정일·합의한 규칙·이유를 해당 항목에 남긴 뒤 운영 문서와 인수인계를 갱신한다. 합의가 바뀌면 이전 결정 기록을 보존하고 새 결정으로 연결한다.

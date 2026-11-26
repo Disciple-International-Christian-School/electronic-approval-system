@@ -10,6 +10,7 @@ DICS 학생의 컴퓨터실 사용 기안서를 스캔해 접수하고, 선생�
 |---|---|
 | Resume from any device or agent · 어느 기기·에이전트에서든 이어가기 | [Current handoff · 현재 인수인계](docs/handoff.md) |
 | Follow the repository working agreement · 저장소 협업 규칙 확인 | [AGENTS.md](AGENTS.md) |
+| Read the team’s original proposal · 팀 초기안 확인 | [Initial plan · 초기 기획안](docs/initial-plan.md) |
 | Understand the five states and approval process · 다섯 상태와 결재 흐름 이해 | [Workflow · 운영 흐름](docs/workflow.md) |
 | See what the school still needs to decide · 학교와 결정할 항목 확인 | [Decision register · 결정 기록](docs/decisions.md) |
 | Trace completed milestones · 완료된 작업 추적 | [Changelog · 변경 이력](CHANGELOG.md) |
