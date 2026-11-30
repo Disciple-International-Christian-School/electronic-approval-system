@@ -1,0 +1,287 @@
+:root {
+  font-family: "Instrument Sans", "Malgun Gothic", system-ui, sans-serif;
+  color: #203630;
+  background: #f5f6f1;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header {
+  min-height: 70px;
+  background: #153d34;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px max(5vw, calc((100vw - 1100px) / 2));
+}
+header .brand {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-size: 24px;
+  white-space: nowrap;
+}
+.brand span {
+  font: 500 15px system-ui;
+  border-left: 1px solid #729188;
+  margin-left: 12px;
+  padding-left: 12px;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+header a {
+  color: #fff;
+}
+main {
+  max-width: 1140px;
+  margin: auto;
+  padding: 40px 24px 80px;
+}
+h1 {
+  font-size: clamp(26px, 5vw, 40px);
+  letter-spacing: -0.055em;
+  margin: 0 0 12px;
+}
+h2 {
+  font-size: 1.22rem;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+}
+p {
+  line-height: 1.65;
+}
+button,
+.button {
+  border-radius: 7px;
+  border: 1px solid #c6d3cc;
+  background: white;
+  color: #183e34;
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 14px;
+  cursor: pointer;
+  display: inline-block;
+  text-decoration: none;
+}
+button.primary {
+  background: #195340;
+  color: white;
+  border-color: #195340;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:hover:not(:disabled),
+.button:hover {
+  box-shadow: 0 0 0 2px #92b3a8;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 10px;
+  width: 100%;
+  border: 1px solid #aab9b0;
+  border-radius: 6px;
+  background: #fff;
+}
+textarea {
+  min-height: 75px;
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  margin: 10px 0;
+}
+section.card,
+details.card,
+.panel {
+  background: white;
+  border: 1px solid #d8ded5;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.toolbar,
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.toolbar {
+  justify-content: space-between;
+}
+.muted {
+  color: #53665f;
+  font-size: 0.9rem;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 18px;
+}
+.list {
+  width: 100%;
+  border-collapse: collapse;
+}
+.list td,
+.list th {
+  text-align: left;
+  padding: 12px 8px;
+  border-bottom: 1px solid #e1e6de;
+}
+.list th {
+  font-size: 0.82rem;
+  color: #556b61;
+}
+.code {
+  font-family: "IBM Plex Mono", monospace;
+  letter-spacing: 0.04em;
+}
+.badge {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 10px;
+  white-space: nowrap;
+  background: #ebefed;
+  font-size: 0.86rem;
+}
+.waiting {
+  background: #fcf0ce;
+  color: #73520d;
+}
+.changes {
+  background: #fce1cf;
+  color: #79400f;
+}
+.approved {
+  background: #d6eee1;
+  color: #24533b;
+}
+.rejected {
+  background: #f4dede;
+  color: #763636;
+}
+#message:not(:empty) {
+  padding: 12px;
+  background: #fff3d9;
+  border: 1px solid #ebd39f;
+  margin-bottom: 18px;
+  border-radius: 7px;
+}
+.login {
+  max-width: 440px;
+  margin: 4vh auto;
+}
+.empty {
+  padding: 24px 0;
+  color: #66736a;
+}
+.listwrap {
+  overflow: auto;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+canvas {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #c1cbc3;
+  display: block;
+  margin: 12px auto;
+  touch-action: pan-y;
+}
+.history {
+  padding-left: 18px;
+}
+.history li {
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.help {
+  font-size: 0.83rem;
+  color: #55665d;
+}
+.danger {
+  color: #843633;
+}
+a {
+  color: #195340;
+}
+#search {
+  max-width: 400px;
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (max-width: 720px) {
+  main {
+    padding: 24px 14px;
+  }
+  .split {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  header {
+    padding: 12px;
+  }
+  .list td,
+  .list th {
+    padding: 10px 4px;
+  }
+  .panel,
+  section.card,
+  details.card {
+    padding: 14px;
+  }
+  .brand span {
+    display: none;
+  }
+  .toolbar {
+    align-items: flex-start;
+  }
+}
+#printPages {
+  display: none;
+}
+@media print {
+  body:has(#printPages) * {
+    visibility: hidden;
+  }
+  #printPages,
+  #printPages * {
+    visibility: visible;
+  }
+  #printPages {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  #printPages img {
+    display: block;
+    max-width: 100%;
+    max-height: 96vh;
+    margin: auto;
+    break-after: page;
+  }
+  #printPages img:last-child {
+    break-after: auto;
+  }
+}
