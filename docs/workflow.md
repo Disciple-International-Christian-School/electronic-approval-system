@@ -39,3 +39,7 @@ The first use case is computer-lab approval. Today a student may carry a paper f
 1. Submit a fictional form. After identity matching, the first reviewer sees it. The student sees submission progress at the lobby. / 가상 기안서를 접수한다. 신원 매칭 후 첫 결재자가 문서를 받고 학생은 로비에서 진행 상황을 확인한다.
 2. Request a correction. A passerby can see the status. Only the authorized student or staff can open the reason and file. Attach a revision and check that the original decision remains available to authorized staff. / 수정을 요청한다. 지나가는 사람은 상태를 볼 수 있고 권한 있는 학생이나 교직원만 사유와 파일을 열 수 있다. 수정본 제출 후에도 담당자가 원래 처리 기록을 확인할 수 있어야 한다.
 3. On separate fictional cases, exercise intermediate approval, final approval and rejection. Verify the next reviewer, final archive and stopped routing respectively. / 서로 다른 가상 기안으로 중간 승인·최종 승인·반려를 확인한다. 각각 다음 결재자에게 전달됐는지, 최종본이 보관됐는지, 전달이 종료됐는지 확인한다.
+
+## Current implementation · 현행 구현
+
+The [2026-11-30 workflow](implementation.md) supersedes the earlier candidates above for student verification, revision storage, routing and reminders. / 학생 인증, 수정 파일 보관, 결재선, 알림은 위 초기 후보를 갱신한 [11월 30일 구현 기준](implementation.md)을 적용한다.

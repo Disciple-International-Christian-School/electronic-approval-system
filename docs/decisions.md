@@ -17,6 +17,12 @@ The lobby desktop is the student's real-time progress channel. A printed bulleti
 
 The [initial plan](initial-plan.md) gives D02 its example reviewers and D03 its direct-edit path. / [초기안](initial-plan.md)에서 D02의 결재자 예시와 D03의 결재자 직접 수정 경로를 확인할 수 있다.
 
+The [logic review](logic-review.md) traces D01 and D03 using a lobby lookup and a form revised after the first approval. / [로직 검증](logic-review.md)에서 로비 조회와 1차 결재 뒤 수정된 기안으로 D01·D03을 검토했다.
+
 ## Recording an outcome · 결정 반영 방법
 
 Keep the ID. Add the date, agreed rule and its reason under that ID, then update the workflow and handoff. If an agreement changes, retain the earlier dated outcome and link the replacement. / ID를 유지하고 결정일·합의한 규칙·이유를 해당 항목에 남긴 뒤 운영 문서와 인수인계를 갱신한다. 합의가 바뀌면 이전 결정 기록을 보존하고 새 결정으로 연결한다.
+
+## 2026-11-30 implementation decisions · 구현 결정
+
+D01 uses receipt/status publicly and Core student number + PIN privately. D05 starts a two-hour clock at every assignment. See the [executable workflow](implementation.md) for the D02–D06 implementation defaults and deferred delegation. / D01은 공개 접수번호·상태와 비공개 Core 학번·PIN을 사용한다. D05는 단계 배정 때마다 2시간을 계산한다. D02~D06 기본값과 대리 결재 보류 사항은 [구현 기준](implementation.md)에 정리했다.
