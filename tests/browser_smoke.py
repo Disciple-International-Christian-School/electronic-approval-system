@@ -10,6 +10,45 @@ from approval.web import app, ORIGIN
 from tests.support import Fixture
 
 
+async def check_scanner(page, button, fixture):
+    import base64
+    from http.server import ThreadingHTTPServer
+    from threading import Thread
+    import pymupdf
+    from scripts.lobby_scanner import ADDRESS, make_handler
+
+    images = []
+    for title in ("Draft", "Computer Lab"):
+        with pymupdf.open(stream=fixture.pdf(title=title), filetype="pdf") as doc:
+            images.append(doc[0].get_pixmap(dpi=150).tobytes("jpeg"))
+    final_page = images[-1]
+    origin = await page.evaluate("location.origin")
+    server = ThreadingHTTPServer(ADDRESS, make_handler(origin, lambda: images.pop(0)))
+    worker = Thread(target=server.serve_forever)
+    worker.start()
+    posts = []
+    page.on("request", lambda r: posts.append(r.post_data_json)
+            if r.url == origin + "/api/docs" and r.method == "POST" else None)
+    try:
+        await expect(button("확인 후 제출")).to_be_disabled()
+        await button("스캔 시작").click()
+        preview = page.get_by_alt_text("제출 전 기안서 미리보기")
+        await expect(preview).to_be_visible()
+        first = await preview.get_attribute("src")
+        await button("다시 스캔").click()
+        await expect(preview).not_to_have_attribute("src", first)
+        await expect(button("확인 후 제출")).to_be_enabled()
+        assert not posts
+        await button("확인 후 제출").click()
+        await expect(page.locator("#toast")).to_contain_text("접수번호")
+        await expect(preview).to_have_count(0)
+        assert len(posts) == 1 and base64.b64decode(posts[0]["file"]) == final_page
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join()
+
+
 async def run():
     f = Fixture()
     application = app(worker=False)
@@ -63,6 +102,7 @@ async def run():
                 await expect(button("교직원 로그인")).to_be_visible()
 
             await student("기안서 제출")
+            await button("기존 파일로 접수").click()
             await page.locator('input[type="file"]').set_input_files(
                 {
                     "name": "Computer Lab.pdf",
@@ -124,6 +164,7 @@ async def run():
             ).to_be_visible()
             await logout()
             await student("기안서 제출")
+            await button("기존 파일로 접수").click()
             receipts = []
 
             async def lose_first_two_responses(route):
@@ -178,6 +219,10 @@ async def run():
             await staff("teacher")
             await page.locator(".docrow").filter(has_text=receipts[2]["code"]).click()
             await expect(button("승인")).to_be_visible()
+            await logout()
+            await page.unroute("**/api/docs")
+            await student("기안서 제출")
+            await check_scanner(page, button, f)
             assert not errors, errors
             await browser.close()
         print(
