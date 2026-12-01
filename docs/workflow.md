@@ -1,58 +1,36 @@
-# Approval workflow · 기안서 결재 흐름
+# Computer-lab approval · 컴퓨터실 사용 기안서 결재
 
-## Scope · 범위
+Students may carry out only the activities left on the form after the principal gives final approval. A subject teacher’s approval is an intermediate decision. / 학생은 교장 선생님의 최종 승인 후 취소선을 제외한 활동만 할 수 있다. 과목 선생님의 승인은 중간 결재다.
 
-The first use case is computer-lab approval. Today a student may carry a paper form between offices, wait for a signature, and make another trip just to learn the outcome. A physical handoff can be delayed or lost. The first release should let the designated approver act from a phone or PC, route the scan automatically, and give students timely progress at the lobby desktop.
+## From paper to registration · 종이 작성과 등록
 
-첫 적용 대상은 컴퓨터실 사용 기안서다. 지금은 학생이 종이를 들고 교무실 사이를 오가고, 서명을 기다린 뒤 결과를 확인하러 다시 가야 할 수 있다. 전달이 늦어지거나 종이가 분실될 수도 있다. 지정된 선생님이 휴대폰이나 PC에서 결재하고 시스템이 스캔본을 자동 전달하며 학생은 로비에서 진행 상황을 확인하는 것이 목표다.
+1. Enter the student’s name and number. Write one activity line at a time and fill in one subject bubble for that line. If one activity involves two subjects, write it on two separate lines. / 이름과 학번을 적고 본문 한 줄마다 과목 하나를 OMR로 표시한다. 같은 활동이 두 과목에 해당하면 두 줄로 나누어 쓴다.
+2. Obtain the computer supervisor’s (student leader’s) signature in person. At the lobby scanner, preview the page and choose rescan or submit. A missing or unreadable signature prevents registration. / 컴퓨터감독자(학생리더)의 서명을 직접 받는다. 로비에서 스캔한 뒤 미리보기를 확인하고 **다시 스캔** 또는 **확인 후 제출**을 선택한다. 서명이 없거나 확인하기 어려우면 등록할 수 없다.
+3. The service matches the name and number against the school roster and looks up the subject teachers for that student’s class. The number distinguishes students who share a name. When the name and number disagree, or a subject mark is unclear, correct the paper and scan it again. / 학교 명단에서 이름과 학번을 대조하고 그 학생의 학년·반을 가르치는 과목 선생님을 찾는다. 동명이인은 학번으로 구분한다. 이름과 학번이 일치하지 않거나 과목 표시가 불분명하면 종이를 고쳐 다시 스캔한다.
 
-## From scan to archive · 접수부터 보관까지
+## Who decides and when · 결재자와 전달 시점
 
-| Step · 단계 | School workflow · 학교 운영 흐름 |
+| Stage · 단계 | Action · 처리 | Next step · 다음 단계 |
+|---|---|---|
+| Subject teachers · 과목 선생님 | All receive their respective subjects at registration. Each teacher edits only their own subject’s lines on the original scan. A teacher covering two subjects completes each subject separately. / 등록 시 해당 선생님들께 동시에 전달한다. 각자 스캔 원본에서 본인 과목의 줄만 수정한다. 두 과목을 맡은 선생님도 과목마다 따로 결재한다. | Wait for every subject decision. Any remaining content goes to the fixed coordinating teacher. If all subjects are rejected, the request ends here. / 모든 과목 결재가 끝날 때까지 기다린다. 남은 내용이 있으면 지정된 담당 선생님께 전달하고, 전 과목 거절이면 여기서 종료한다. |
+| Coordinating teacher · 담당 선생님 | Approve the remaining activities as submitted, strike part and approve the remainder, or reject the whole request. Prior reviewers’ confirmed marks remain. / 남은 내용 그대로 승인, 일부 취소 후 승인, 기안서 전체 거절 중에서 결정한다. 이전 결재자가 확정한 취소선은 유지한다. | Approval sends the form to the principal. Whole-request rejection ends the process. / 승인하면 교장 선생님께 전달한다. 전체 거절하면 종료한다. |
+| Principal · 교장 선생님 | Give final approval, strike part and approve the remainder, or reject the whole request. / 올라온 내용 그대로 최종 승인하거나, 일부에 취소선을 그어 나머지만 승인하거나, 전체를 거절한다. | Only the approved remainder may be used. A whole-request rejection makes every subject unavailable. / 최종 승인 후 남은 내용만 사용할 수 있다. 전체 거절하면 모든 과목이 최종 사용 불가다. |
+
+## Striking text and confirming · 취소선과 확정
+
+- Draw a line directly across a word on the scan to cancel only that word. For example, a teacher can strike “presentation” and keep “research” on the same line. The student follows the finalized edit. / ‘자료 조사 및 발표’에서 ‘발표’에만 직접 취소선을 그어 같은 줄에 있는 자료 조사를 남길 수 있다. 학생은 선생님이 확정한 내용을 따른다.
+- Saving keeps a private draft. The teacher may change their own marks until completing that decision. Completion locks those marks and releases the result to the lobby. / 저장한 취소선은 그 선생님의 초안이다. 본인이 결재를 완료하기 전까지 수정할 수 있고, 완료한 시점에 취소선이 잠기고 로비에 반영된다.
+- Choosing whole-subject rejection marks every line of that subject automatically. When all content has been struck, the confirmation names the subject. Return to editing or explicitly confirm rejection. / ‘과목 전체 거절’을 선택하면 시스템이 해당 과목의 모든 줄에 취소선을 긋는다. 남은 내용이 없으면 과목명을 표시해 ‘다시 수정하기’와 ‘해당 과목 거절하기’ 중 선택할 수 있게 한다.
+- A reason is optional for any cancellation or rejection. When supplied, it becomes visible to the student concerned and subsequent reviewers after the decision is complete. / 부분 취소·과목 거절·전체 거절 사유는 모두 선택 사항이다. 적은 사유는 결재 완료 후 해당 학생과 이후 결재자가 볼 수 있다.
+
+## Lobby and reapplication · 로비와 재신청
+
+| Example · 예시 | What students see · 학생 표시 |
 |---|---|
-| Intake · 접수 | The student scans a page, previews it and selects rescan or submit. Register the confirmed page. Recognize the name on the form and link the requester to a DICS Core student number before routing. The team proposed adding a student-number field to the paper form. / 학생이 직접 스캔하고 미리보기에서 재스캔 또는 제출을 선택한다. 제출을 확정한 스캔본을 등록한다. 기안서의 이름을 인식해 DICS Core 학번과 기안자를 연결한 뒤 결재를 시작한다. 종이 양식에 학번 칸을 추가하자는 제안이 있다. |
-| Review · 결재 | Deliver the current version to the designated approver for this step. They can approve, request changes or reject from a phone or PC. / 해당 단계 담당자에게 현재 버전을 전달한다. 담당자는 휴대폰이나 PC에서 승인·수정 요청·반려 중 하나를 선택한다. |
-| Approve · 승인 | Record the decision and forward to the next approver automatically. Approval at the last step completes the request. The exact route is a school decision. / 처리 결과를 기록하고 다음 결재자에게 자동 전달한다. 마지막 단계에서 승인하면 결재가 완료된다. 실제 결재 순서는 학교가 정해야 한다. |
-| Request changes · 수정 요청 | The approver records a reason. The student receives the request and relevant file privately, reviews the reason and resubmits under the same request. Keep the original and revised versions and their decisions linked. Who reviews the revision next is open. / 결재자가 수정 사유를 작성한다. 학생은 요청과 해당 파일을 비공개로 확인한 뒤 같은 기안 건에 수정본을 제출한다. 원본·수정본과 각 결재 이력을 연결한다. 수정본을 다음에 누가 심사할지는 미정이다. |
-| Reviewer correction (proposed) · 결재자 직접 수정(제안) | In the [initial plan](initial-plan.md), the current reviewer edits the stored scan and forwards the revised version to the next reviewer. D03 will define when this is allowed. / [초기안](initial-plan.md)에서는 현재 결재자가 저장된 스캔본을 직접 고쳐 다음 결재자에게 넘긴다. 허용 범위는 D03에서 결정한다. |
-| Reject · 반려 | Record the reason and end routing for this request. / 반려 사유를 기록하고 해당 기안의 다음 단계 전달을 종료한다. |
-| Archive · 보관 | Keep the final approved file with the approval record. Authorized staff can search, view, download or print it when needed. / 최종 승인 파일과 결재 기록을 함께 보관한다. 권한 있는 교직원은 필요할 때 검색·열람·다운로드·출력할 수 있다. |
+| Subjects in progress · 과목 결재 중 | Individual subject decisions, for example Mathematics approved, English pending, Science rejected. Final use is still pending. / ‘수학 승인 · 영어 대기 · 과학 거절’처럼 과목별 상태를 본다. 아직 사용 승인을 받은 단계는 아니다. |
+| Principal approves · 교장 최종 승인 | The student can open the scan and see which activities remain. Confirmed strikethroughs stay visible. / 학생이 본인의 스캔을 열어 사용 가능한 내용과 확정된 취소선을 확인한다. |
+| Whole request rejected · 기안서 전체 거절 | Every subject shows final use unavailable. Earlier approvals remain in the decision history. Applying again requires a new paper form, a fresh student-leader signature and a new registration. / 이전에 승인된 과목도 ‘최종 사용 불가’로 표시하고 앞선 승인은 결재 이력에 남긴다. 다시 신청하려면 새 기안서를 작성해 학생리더 서명부터 받아 새로 등록한다. |
 
-## Student-facing states · 학생에게 보이는 상태
+The shared list identifies a request by receipt and shows each subject’s status, with unavailable subject names crossed out. The signed-in student opens the confirmed scan and reasons privately. / 공용 목록에는 접수번호와 과목별 상태를 표시하고, 사용할 수 없는 과목 이름에는 취소선을 긋는다. 학생은 본인 인증 후 비공개 화면에서 확정된 취소선과 사유를 확인한다.
 
-| Display state · 표시 상태 | When it appears · 표시 시점 |
-|---|---|
-| Submitted · 제출 완료 | The scan has been registered. / 기안서가 시스템에 등록됐다. |
-| Awaiting approval · 승인 대기 | The current approver has a step to process. It can stay in this state as responsibility passes between steps. / 현재 담당자의 결재를 기다린다. 다음 결재자에게 넘어가도 이 상태일 수 있다. |
-| Changes requested · 수정 요청 | The reviewer has requested a correction. The lobby shows the status. The reason and file belong in the private view. / 담당자가 수정을 요청했다. 로비에는 상태를 표시하고 사유와 파일은 비공개 상세 화면에서 확인한다. |
-| Approved · 승인 완료 | Every required step is approved. / 필요한 결재 단계가 모두 승인됐다. |
-| Rejected · 반려 | An approver has rejected the request. / 결재자가 해당 기안을 반려했다. |
-
-## Staff responsibilities and history · 담당자와 처리 기록
-
-- Remind the **current approver** when their step is overdue. For a request waiting for the principal, the principal receives the reminder. Staff should be able to find outstanding and long-waiting cases. / 일정 시간 처리가 없으면 **현재 결재자**에게 알린다. 교장선생님 결재를 기다리는 건이면 교장선생님이 알림을 받는다. 담당자는 미처리·장기 대기 건을 찾을 수 있어야 한다.
-- An approver away from their office can act on their phone. Exceptional, genuinely prolonged incapacity may justify a substitute under school rules. / 자리를 비워도 휴대폰으로 결재할 수 있다. 장기 치료처럼 실제로 처리하기 어려운 예외 상황에서는 학교 규정에 따른 대리 결재를 검토한다.
-- Record the request, version, step, assigned approver, actual actor, timestamp, outcome and reason for each revision or rejection. Preserve earlier decisions when a new version arrives. These records support tracing errors and reconstructing who reviewed which file. / 기안 건·버전·단계·지정 담당자·실제 처리자·처리 시각·결과와 수정 또는 반려 사유를 기록한다. 새 버전 제출 후에도 기존 이력을 보존해 누가 어느 파일을 심사했는지와 오류 발생 지점을 확인할 수 있게 한다.
-
-## Prototype walkthrough · 프로토타입 확인 시나리오
-
-1. Submit a fictional form. After identity matching, the first reviewer sees it. The student sees submission progress at the lobby. / 가상 기안서를 접수한다. 신원 매칭 후 첫 결재자가 문서를 받고 학생은 로비에서 진행 상황을 확인한다.
-2. Request a correction. A passerby can see the status. Only the authorized student or staff can open the reason and file. Attach a revision and check that the original decision remains available to authorized staff. / 수정을 요청한다. 지나가는 사람은 상태를 볼 수 있고 권한 있는 학생이나 교직원만 사유와 파일을 열 수 있다. 수정본 제출 후에도 담당자가 원래 처리 기록을 확인할 수 있어야 한다.
-3. On separate fictional cases, exercise intermediate approval, final approval and rejection. Verify the next reviewer, final archive and stopped routing respectively. / 서로 다른 가상 기안으로 중간 승인·최종 승인·반려를 확인한다. 각각 다음 결재자에게 전달됐는지, 최종본이 보관됐는지, 전달이 종료됐는지 확인한다.
-
-## Implemented transitions · 구현된 상태 전환
-
-| Starting state · 시작 | Action and result · 동작과 결과 |
-|---|---|
-| New · 신규 | Store the receipt, current PDF and first revision. Route on a unique match, otherwise keep Submitted in the admin queue. / 접수번호·PDF·개정 1을 저장한다. 매칭 확정 시 승인 대기, 미확정 시 제출 완료로 관리자 확인함에 둔다. |
-| Awaiting approval · 승인 대기 | Current approver or authorized deputy approves into the next step or Approved; a reasoned request changes to Changes requested or Rejected. / 현재 담당자 또는 유효한 대리자가 승인하면 다음 단계 또는 승인 완료로 전환한다. 사유와 함께 수정 요청·반려가 가능하다. |
-| Changes requested or Rejected · 수정 요청·반려 | Authenticated owner revises the file. Store latest bytes and historical hashes, increment revision, restart the frozen route. / 본인 인증 학생이 수정본을 제출하면 최신 파일·이전 개정 해시를 보존하고 최초 결재선의 첫 단계로 되돌린다. |
-| Approved · 승인 완료 | Student views the final scan. Authorized staff download or print the PDF with a decision record. / 학생은 최종 스캔을 조회하며, 권한 있는 교직원은 결재 기록을 첨부한 PDF를 내려받거나 출력한다. |
-
-An unrelated reviewer cannot read the document by its URL. Staff who previously acted on the case can reopen the approved archive; step-specific notifications stop once their stage closes. / 담당 권한이 없는 사용자는 주소를 알아도 문서를 열 수 없다. 승인에 참여한 교직원은 최종 보관본을 다시 볼 수 있고, 이전 단계가 닫히면 해당 단계의 미발송 알림은 취소한다.
-
-## Intake exceptions · 접수 예외 처리
-
-- If the upload response is lost, retrying the same selection returns the first receipt, even after a revision. Selecting another file starts a new request. Reusing the old request ID with a different document title or scan returns a conflict. / 접수 응답을 받지 못했을 때 같은 파일 선택으로 재시도하면 개정 후에도 최초 접수번호를 돌려준다. 파일을 새로 선택하면 별도로 접수한다. 이전 요청 식별값으로 제목이나 스캔 내용이 다른 문서를 보내면 오류를 표시한다.
-- For a signed-in student's unclassified form, the administrator checks the original against the student's number and selects the route. The document keeps the CORE identity verified at submission, including during a roster lookup outage. / 본인 인증 학생의 미분류 건은 관리자가 원본과 학생 학번을 대조하고 결재선을 선택한다. 명부 조회가 일시 중단되어도 접수 시 인증한 CORE 학생 식별자로 전달한다.
-- For a document filed by the office, the administrator must resolve the student against CORE. If lookup is unavailable, the document stays in the office queue. Previously unowned scans stay private until matched. / 교직원이 대신 접수한 문서는 관리자가 CORE에서 학생을 확인한다. 조회할 수 없으면 관리자 확인함에 보류하고 소유자가 확인될 때까지 학생에게 공개하지 않는다.
+The [decision register](decisions.md) preserves the previous sequential-review baseline and the dated agreements that supersede it for new forms. / [결정 기록](decisions.md)에는 이전 순차 결재 기준과 신규 양식에 적용하는 최신 합의를 함께 보존한다.
