@@ -50,3 +50,9 @@ The first use case is computer-lab approval. Today a student may carry a paper f
 | Approved · 승인 완료 | Student views the final scan. Authorized staff download or print the PDF with a decision record. / 학생은 최종 스캔을 조회하며, 권한 있는 교직원은 결재 기록을 첨부한 PDF를 내려받거나 출력한다. |
 
 An unrelated reviewer cannot read the document by its URL. Staff who previously acted on the case can reopen the approved archive; step-specific notifications stop once their stage closes. / 담당 권한이 없는 사용자는 주소를 알아도 문서를 열 수 없다. 승인에 참여한 교직원은 최종 보관본을 다시 볼 수 있고, 이전 단계가 닫히면 해당 단계의 미발송 알림은 취소한다.
+
+## Intake exceptions · 접수 예외 처리
+
+- If the upload response is lost, retrying the same selection returns the first receipt, even after a revision. Selecting another file starts a new request. Reusing the old request ID with a different document title or scan returns a conflict. / 접수 응답을 받지 못했을 때 같은 파일 선택으로 재시도하면 개정 후에도 최초 접수번호를 돌려준다. 파일을 새로 선택하면 별도로 접수한다. 이전 요청 식별값으로 제목이나 스캔 내용이 다른 문서를 보내면 오류를 표시한다.
+- For a signed-in student's unclassified form, the administrator checks the original against the student's number and selects the route. The document keeps the CORE identity verified at submission, including during a roster lookup outage. / 본인 인증 학생의 미분류 건은 관리자가 원본과 학생 학번을 대조하고 결재선을 선택한다. 명부 조회가 일시 중단되어도 접수 시 인증한 CORE 학생 식별자로 전달한다.
+- For a document filed by the office, the administrator must resolve the student against CORE. If lookup is unavailable, the document stays in the office queue. Previously unowned scans stay private until matched. / 교직원이 대신 접수한 문서는 관리자가 CORE에서 학생을 확인한다. 조회할 수 없으면 관리자 확인함에 보류하고 소유자가 확인될 때까지 학생에게 공개하지 않는다.
