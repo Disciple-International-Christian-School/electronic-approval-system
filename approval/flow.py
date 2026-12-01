@@ -142,12 +142,20 @@ def submit(user, nonce, scan_result):
             known = identity.lookup(numbers[0])
         except Issue:
             pass
+    scan_hash = fingerprint(body)
     with database(True) as con:
         existing = con.execute(
-            "SELECT id FROM docs WHERE submitter=? AND nonce=?", (user["id"], nonce)
+            """SELECT d.id,d.title,v.sha256 FROM docs d
+            JOIN versions v ON v.doc=d.id AND v.rev=1
+            WHERE d.submitter=? AND d.nonce=?""",
+            (user["id"], nonce),
         ).fetchone()
         if existing:
-            return get(con, existing[0])
+            if existing["title"] != name or existing["sha256"] != scan_hash:
+                raise Issue(
+                    "다른 파일에 사용된 접수 식별값입니다. 파일을 다시 선택해 주세요.", 409
+                )
+            return get(con, existing["id"])
         labels = [
             norm(s)
             for s in re.findall(
@@ -196,7 +204,7 @@ def submit(user, nonce, scan_result):
         )
         con.execute(
             "INSERT INTO versions VALUES(?,?,?,?,?,?)",
-            (doc_id, 1, fingerprint(body), user["id"], t, "scan"),
+            (doc_id, 1, scan_hash, user["id"], t, "scan"),
         )
         log(con, get(con, doc_id), "submit", user["id"])
         if not issues:
@@ -204,18 +212,37 @@ def submit(user, nonce, scan_result):
         return get(con, doc_id)
 
 
+def awaiting_classification(con, doc_id, data):
+    d = get(con, doc_id)
+    check_stamp(d, data)
+    if d["status"] != "submitted":
+        raise Issue("이미 분류된 문서입니다.", 409)
+    return d
+
+
 def manual(user, doc_id, data):
     if user["role"] != "admin":
         raise Issue("관리자 권한이 필요합니다.", 403)
     number = identity.student_number(data.get("student"))
+    with database(True) as con:
+        awaiting_classification(con, doc_id, data)
+        filer = con.execute(
+            """SELECT u.id,u.login FROM docs d JOIN users u ON u.id=d.submitter
+            WHERE d.id=? AND d.owner=u.id AND d.core_student_id=u.core_student_id
+            AND u.role='student'""",
+            (doc_id,),
+        ).fetchone()
+        if filer:
+            if number != filer["login"]:
+                raise Issue("본인 인증으로 접수한 학생의 학번을 확인해 주세요.")
+            assign(con, doc_id, data.get("route"), filer["id"], user["id"])
+            return
+
     profile = identity.lookup(number)
     if not profile:
         raise Issue("DICS-Core에서 확인된 학번을 입력해 주세요.")
     with database(True) as con:
-        d = get(con, doc_id)
-        check_stamp(d, data)
-        if d["status"] != "submitted":
-            raise Issue("이미 분류된 문서입니다.", 409)
+        d = awaiting_classification(con, doc_id, data)
         owner = identity.remember(con, number, *profile)
         if d["owner"] and d["owner"] != owner:
             raise Issue("기존 학생과 다른 학번입니다. 본인 문서로 다시 접수해 주세요.")
