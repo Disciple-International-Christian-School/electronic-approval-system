@@ -6,7 +6,7 @@ from aiohttp import CookieJar
 from aiohttp.test_utils import TestClient, TestServer
 
 from approval import identity
-from approval.db import database, now
+from approval.db import Issue, database, now
 from approval.web import app
 from tests.support import Fixture
 
@@ -94,6 +94,85 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.get("/api/docs")).status, 200)
         with patch.object(identity, "now", return_value=now() + 2):
             self.assertEqual((await self.client.get("/api/docs")).status, 401)
+
+    async def test_receipt_retry_uses_first_revision_and_form_name(self):
+        await self.login("2601")
+        upload = {
+            "nonce": "retry",
+            "filename": "Computer Lab.pdf",
+            "file": base64.b64encode(self.f.pdf()).decode(),
+        }
+        first = await (await self.post("/api/docs", upload)).json()
+        path = "/api/docs/" + str(first["id"])
+        await self.login("teacher")
+        d = await (await self.client.get(path)).json()
+        result = await self.post(
+            path + "/decision",
+            {"stamp": d["stamp"], "action": "revise", "reason": "시간 수정"},
+        )
+        self.assertEqual(result.status, 200)
+        await self.login("2601")
+        d = await (await self.client.get(path)).json()
+        changed = base64.b64encode(self.f.pdf(title="Computer Lab afternoon")).decode()
+        result = await self.post(
+            path + "/revision",
+            {"stamp": d["stamp"], "filename": upload["filename"], "file": changed},
+        )
+        self.assertEqual(result.status, 200)
+        for edits in ({"file": changed}, {"filename": "다른 양식.pdf"}):
+            self.assertEqual((await self.post("/api/docs", upload | edits)).status, 409)
+        replay = await self.post("/api/docs", upload)
+        self.assertEqual(replay.status, 201)
+        self.assertEqual(await replay.json(), first)
+        listing = await (await self.client.get("/api/docs")).json()
+        self.assertEqual((listing["total"], listing["items"][0]["rev"]), (1, 2))
+
+    async def test_admin_can_classify_authenticated_student_during_roster_outage(self):
+        upload = {
+            "nonce": "unknown-form",
+            "filename": "Scan.pdf",
+            "file": base64.b64encode(self.f.pdf(title="Other form")).decode(),
+        }
+        await self.login("2601")
+        student_doc = await (await self.post("/api/docs", upload)).json()
+        await self.login("office")
+        with patch.object(
+            identity, "lookup", side_effect=Issue("명부 조회 지연", 503)
+        ) as lookup:
+            staff_doc = await (await self.post("/api/docs", upload)).json()
+            lookup.reset_mock()
+            path = "/api/docs/" + str(student_doc["id"])
+            detail = await (await self.client.get(path)).json()
+            selection = {"stamp": detail["stamp"], "student": "2601", "route": 1}
+            self.assertEqual(
+                (
+                    await self.post(path + "/route", selection | {"student": "2602"})
+                ).status,
+                400,
+            )
+            self.assertEqual((await self.post(path + "/route", selection)).status, 200)
+            self.assertEqual((await self.post(path + "/route", selection)).status, 409)
+            lookup.assert_not_called()
+            staff_path = "/api/docs/" + str(staff_doc["id"])
+            detail = await (await self.client.get(staff_path)).json()
+            self.assertEqual(
+                (
+                    await self.post(
+                        staff_path + "/route", selection | {"stamp": detail["stamp"]}
+                    )
+                ).status,
+                503,
+            )
+            lookup.assert_called_once_with("2601")
+        await self.login("2601")
+        self.assertEqual((await self.client.get(staff_path)).status, 404)
+        await self.login("teacher")
+        detail = await (await self.client.get(path)).json()
+        self.assertTrue(detail["can_decide"])
+        with database() as con:
+            self.assertEqual(
+                con.execute("SELECT count(*) FROM outbox").fetchone()[0], 1
+            )
 
     async def test_csrf_login_throttle_and_bad_file(self):
         r = await self.client.post(

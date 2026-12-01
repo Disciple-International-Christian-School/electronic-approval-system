@@ -122,10 +122,67 @@ async def run():
             await expect(
                 page.get_by_role("heading", name="알림 전송 현황")
             ).to_be_visible()
+            await logout()
+            await student("기안서 제출")
+            receipts = []
+
+            async def lose_first_two_responses(route):
+                if route.request.method != "POST":
+                    await route.continue_()
+                    return
+                response = await route.fetch()
+                assert response.status == 201
+                receipts.append(await response.json())
+                if len(receipts) <= 2:
+                    await route.fulfill(status=503, json={"error": "테스트 응답 지연"})
+                else:
+                    await route.fulfill(response=response)
+
+            await page.route("**/api/docs", lose_first_two_responses)
+            upload = page.locator('input[type="file"]')
+            await upload.set_input_files(
+                {
+                    "name": "A.pdf",
+                    "mimeType": "application/pdf",
+                    "buffer": f.pdf(title="A"),
+                }
+            )
+            for _ in range(2):
+                await button("접수하기").click()
+                await expect(page.get_by_role("alert")).to_have_text("테스트 응답 지연")
+                await expect(button("접수하기")).to_be_enabled()
+            await upload.set_input_files(
+                {
+                    "name": "B.pdf",
+                    "mimeType": "application/pdf",
+                    "buffer": f.pdf(title="B"),
+                }
+            )
+            await button("접수하기").click()
+            await expect(
+                page.get_by_role("heading", name="B", exact=True)
+            ).to_be_visible()
+            assert (
+                len(receipts) == 3
+                and receipts[0] == receipts[1]
+                and receipts[1] != receipts[2]
+            )
+            await logout()
+            await staff("office", admin=True)
+            await page.locator(".docrow").filter(has_text=receipts[2]["code"]).click()
+            await button("학번·결재선 확인").click()
+            await page.get_by_label("적용할 결재선").select_option("1")
+            await button("결재 시작").click()
+            await expect(button("학번·결재선 확인")).to_have_count(0)
+            await logout()
+            await staff("teacher")
+            await page.locator(".docrow").filter(has_text=receipts[2]["code"]).click()
+            await expect(button("승인")).to_be_visible()
             assert not errors, errors
             await browser.close()
         print(
-            "Browser acceptance passed: 390px and 1280px, private revision, idle clear, final PDF, administration."
+            "Browser acceptance passed: 390px and 1280px, private revision, idle clear, final PDF, "
+            "retried and changed uploads, manual routing to reviewer."
         )
     finally:
         await runner.cleanup()
