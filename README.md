@@ -22,3 +22,7 @@ git clone https://github.com/Haeun-Jo-09/electronic-approval-system.git
 cd electronic-approval-system
 git log -5 --oneline
 ```
+
+## Run the application · 앱 실행
+
+The working application includes the public lobby board, private student review and resubmission, staff approval and administration. Start with the isolated demo and follow the acceptance checks in [Operations](docs/operations.md). / 공개 로비 현황판, 학생 본인 조회·재제출, 교직원 결재, 관리 화면을 구현했다. [실행과 운영](docs/operations.md)의 분리된 시연 환경과 검증 명령으로 시작한다.
