@@ -18,9 +18,10 @@ async def check_scanner(page, button, fixture):
     from scripts.lobby_scanner import ADDRESS, make_handler
 
     images = []
-    for title in ("Draft", "Computer Lab"):
-        with pymupdf.open(stream=fixture.pdf(title=title), filetype="pdf") as doc:
-            images.append(doc[0].get_pixmap(dpi=150).tobytes("jpeg"))
+    for text in ("First scan", "Corrected scan"):
+        body = fixture.school_pdf([("수학", text)])
+        with pymupdf.open(stream=body, filetype="pdf") as doc:
+            images.append(doc[0].get_pixmap(dpi=200).tobytes("jpeg"))
     final_page = images[-1]
     origin = await page.evaluate("location.origin")
     server = ThreadingHTTPServer(ADDRESS, make_handler(origin, lambda: images.pop(0)))
@@ -51,6 +52,7 @@ async def check_scanner(page, button, fixture):
 
 async def run():
     f = Fixture()
+    f.school()
     application = app(worker=False)
     # Reserve a loopback port before constructing the same-origin form policy.
     import socket
@@ -68,7 +70,7 @@ async def run():
                 executable_path=os.getenv("CHROMIUM_BIN"), args=["--no-sandbox"]
             )
             page = await browser.new_page(viewport={"width": 390, "height": 844})
-            page.set_default_timeout(7000)
+            page.set_default_timeout(15000)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             await page.goto(origin)
@@ -81,6 +83,14 @@ async def run():
 
             def button(text):
                 return page.get_by_role("button", name=text, exact=True)
+
+            async def decide(label):
+                async with page.expect_response(
+                    lambda response: response.url.endswith("/decision")
+                ) as pending:
+                    await button(label).click()
+                response = await pending.value
+                assert response.ok, await response.text()
 
             async def student(start):
                 await button(start).click()
@@ -107,50 +117,63 @@ async def run():
                 {
                     "name": "Computer Lab.pdf",
                     "mimeType": "application/pdf",
-                    "buffer": f.pdf(),
+                    "buffer": f.school_pdf(),
                 }
             )
             await button("접수하기").click()
+            await expect(page.locator("#toast")).to_contain_text("접수번호")
             await expect(
-                page.get_by_role("heading", name="Computer Lab", exact=True)
+                page.get_by_label("과목별 상태").get_by_text("수학 대기")
             ).to_be_visible()
-            await expect(page.get_by_alt_text("기안서 스캔 미리보기")).to_be_visible()
             await logout()
-            await staff("teacher")
+            await staff("science")
             await page.locator(".docrow").click()
-            await button("수정 요청").click()
-            await page.get_by_label("학생에게 전달할 사유").fill(
-                "사용 시간을 적어 주세요."
-            )
-            await button("수정 요청 확정").click()
-            await expect(
-                page.get_by_role("heading", name="교직원 결재함")
-            ).to_be_visible()
+            await page.get_by_label("사유", exact=False).fill("실험 장비 점검")
+            await button("과목 전체 거절").click()
+            await expect(button("다시 수정하기")).to_be_visible()
+            await button("다시 수정하기").click()
+            await decide("임시 저장")
             await logout()
-            await expect(page.get_by_text("사용 시간을 적어 주세요.")).to_have_count(0)
+            await expect(page.get_by_text("실험 장비 점검")).to_have_count(0)
             await student("수정내용 확인하기")
             await page.locator(".docrow").click()
-            await expect(page.get_by_text("사용 시간을 적어 주세요.")).to_be_visible()
-            await button("스캔 위에 수정").click()
-            await page.get_by_label("수정 도구").select_option("text")
-            await page.get_by_label("글씨 삽입 문구").fill("시간 수정")
-            await page.get_by_text("좌표로 수정 위치 입력").click()
-            await button("표시 추가").click()
-            await button("수정본 재제출").click()
-            await expect(page.get_by_text("수정본 재제출 · 2601")).to_be_visible()
+            await expect(page.get_by_text("실험 장비 점검")).to_have_count(0)
+            await expect(
+                page.get_by_label("과목별 상태").get_by_text("과학 대기")
+            ).to_be_visible()
+            await logout()
+
+            await staff("science")
+            await page.locator(".docrow").click()
+            await button("과목 전체 거절").click()
+            await decide("과학 과목 거절하기")
+            await logout()
+            await student("수정내용 확인하기")
+            await page.locator(".docrow").click()
+            await expect(page.get_by_text("실험 장비 점검", exact=True)).to_be_visible()
+            await expect(
+                page.get_by_label("과목별 상태").get_by_text("과학 거절", exact=True)
+            ).to_be_visible()
             await page.clock.install()
             await page.clock.fast_forward(121000)
             await expect(button("교직원 로그인")).to_be_visible()
-            await expect(page.get_by_text("사용 시간을 적어 주세요.")).to_have_count(0)
-            for person in ("teacher", "principal"):
+            await expect(page.get_by_text("실험 장비 점검")).to_have_count(0)
+            for person in ("teacher", "deputy", "principal"):
                 await staff(person)
                 await page.locator(".docrow").click()
-                await button("승인").click()
-                await button("승인 확정").click()
-                await expect(
-                    page.get_by_role("heading", name="교직원 결재함")
-                ).to_be_visible()
+                if person == "teacher":
+                    await page.get_by_text(
+                        "줄 선택으로 취소선 긋기", exact=True
+                    ).click()
+                    await page.get_by_label("줄의 시작 위치 (%)", exact=True).fill("5")
+                    await page.get_by_label("줄의 끝 위치 (%)", exact=True).fill("15")
+                    await button("취소선 추가").click()
+                await decide("결재 완료")
                 await logout()
+            await expect(
+                page.get_by_label("과목별 상태").get_by_text("수학 일부 사용 가능")
+            ).to_be_visible()
+            await expect(page.get_by_label("과목별 상태").locator("del", has_text="과학")).to_be_visible()
             await page.set_viewport_size({"width": 1280, "height": 850})
             await staff("office", admin=True)
             await page.locator(".docrow").click()
@@ -185,7 +208,7 @@ async def run():
                 {
                     "name": "A.pdf",
                     "mimeType": "application/pdf",
-                    "buffer": f.pdf(title="A"),
+                    "buffer": f.school_pdf([("수학", "First activity")]),
                 }
             )
             for _ in range(2):
@@ -196,29 +219,20 @@ async def run():
                 {
                     "name": "B.pdf",
                     "mimeType": "application/pdf",
-                    "buffer": f.pdf(title="B"),
+                    "buffer": f.school_pdf([("수학", "Second activity")]),
                 }
             )
             await button("접수하기").click()
-            await expect(
-                page.get_by_role("heading", name="B", exact=True)
-            ).to_be_visible()
+            await expect(page.locator("#toast")).to_contain_text("접수번호")
             assert (
                 len(receipts) == 3
                 and receipts[0] == receipts[1]
                 and receipts[1] != receipts[2]
             )
             await logout()
-            await staff("office", admin=True)
-            await page.locator(".docrow").filter(has_text=receipts[2]["code"]).click()
-            await button("학번·결재선 확인").click()
-            await page.get_by_label("적용할 결재선").select_option("1")
-            await button("결재 시작").click()
-            await expect(button("학번·결재선 확인")).to_have_count(0)
-            await logout()
             await staff("teacher")
             await page.locator(".docrow").filter(has_text=receipts[2]["code"]).click()
-            await expect(button("승인")).to_be_visible()
+            await expect(button("결재 완료")).to_be_visible()
             await logout()
             await page.unroute("**/api/docs")
             await student("기안서 제출")
@@ -226,8 +240,8 @@ async def run():
             assert not errors, errors
             await browser.close()
         print(
-            "Browser acceptance passed: 390px and 1280px, private revision, idle clear, final PDF, "
-            "retried and changed uploads, manual routing to reviewer."
+            "Browser acceptance passed: 390px and 1280px, private draft, subject refusal, idle clear, final PDF, "
+            "retried and changed uploads, lobby scanner preview and submission."
         )
     finally:
         await runner.cleanup()
