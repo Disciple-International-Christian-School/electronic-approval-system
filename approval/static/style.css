@@ -626,3 +626,5 @@ summary {
     display: none;
   }
 }
+
+.scan-preview img { display: block; width: 100%; height: auto; }

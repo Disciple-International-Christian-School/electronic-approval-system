@@ -54,18 +54,26 @@ export function notify(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.replaceChildren(), 4300);
 }
-export function modal(title, body) {
+let disposeModal;
+function dispose() {
+  disposeModal?.();
+  disposeModal = undefined;
+}
+export function modal(title, body, cleanup) {
+  dispose();
+  disposeModal = cleanup;
   document.querySelector("#dialog-title").textContent = title;
   document.querySelector("#dialog-body").replaceChildren(body);
   if (!dlg.open) dlg.showModal();
 }
 export function close() {
+  dispose();
   if (dlg.open) dlg.close();
   document.querySelector("#dialog-body").replaceChildren();
 }
 document.querySelector("#close").onclick = close;
 dlg.addEventListener("close", () => {
-  if (!dlg.open) document.querySelector("#dialog-body").replaceChildren();
+  if (!dlg.open) close();
 });
 export function actionForm(content, label, callback) {
   const error = h("p", { class: "error", role: "alert" }),

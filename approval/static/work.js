@@ -37,8 +37,7 @@ const section = (title, ...children) =>
     ...children,
   );
 const actions = (...els) => h("div", { class: "actions" }, ...els);
-async function filePayload(el) {
-  const f = el.files[0];
+async function scanPayload(f) {
   if (!f || f.size > 12 * 1024 * 1024)
     throw Error("12MB 이하의 스캔 파일을 선택해 주세요.");
   const data = await new Promise((resolve, reject) => {
@@ -50,6 +49,10 @@ async function filePayload(el) {
   return { file: data.split(",")[1], filename: f.name };
 }
 export function newScan() {
+  if (S.user?.role === "student") return scannerIntake();
+  uploadIntake();
+}
+function uploadIntake() {
   const file = fileInput(),
     session = S.user;
   let nonce;
@@ -69,7 +72,7 @@ export function newScan() {
     async () => {
       file.disabled = true;
       try {
-        const data = await filePayload(file);
+        const data = await scanPayload(file.files[0]);
         if (S.user !== session) return;
         const d = await api("/api/docs", { ...data, nonce });
         close();
@@ -81,6 +84,78 @@ export function newScan() {
     },
   );
   modal("기안서 접수", form);
+}
+function scannerIntake() {
+  const session = S.user;
+  const controller = new AbortController();
+  let payload, nonce, busy = false;
+  const preview = h("div", {class: "scan-preview"});
+  const status = h("p", {role: "status"}, "기안서 한 장을 스캐너에 올려 주세요.");
+  const scan = btn("스캔 시작", capture, "btn");
+  const confirm = btn("확인 후 제출", submit, "btn");
+  const upload = btn("기존 파일로 접수", uploadIntake);
+  const body = h("div", {class: "stack"}, status, preview, actions(scan, confirm, upload));
+  const active = () => !controller.signal.aborted && S.user === session && body.isConnected;
+  function controls(working) {
+    busy = working;
+    scan.disabled = upload.disabled = working;
+    confirm.disabled = working || !payload;
+  }
+  async function capture() {
+    if (busy) return;
+    payload = null;
+    preview.replaceChildren();
+    controls(true);
+    status.textContent = "스캔 중입니다.";
+    try {
+      const response = await fetch("http://127.0.0.1:17653/scan", {
+        method: "POST", headers: {"X-Lobby-Scan": "1"}, credentials: "omit",
+        cache: "no-store", redirect: "error", signal: controller.signal,
+      });
+      if (!response.ok) throw Error(response.status === 409
+        ? "스캐너가 사용 중입니다. 잠시 후 다시 시도해 주세요."
+        : "스캐너 연결과 용지를 확인한 뒤 다시 스캔해 주세요.");
+      const page = await response.blob();
+      if (page.type !== "image/jpeg" || !page.size || page.size > 12 * 1024 * 1024)
+        throw Error("스캔 결과를 읽을 수 없습니다. 다시 스캔해 주세요.");
+      const data = await scanPayload(new File([page], "기안서.jpg", {type: page.type}));
+      const image = h("img", {alt: "제출 전 기안서 미리보기", src: "data:image/jpeg;base64," + data.file});
+      await image.decode();
+      if (!active()) return;
+      preview.replaceChildren(image);
+      nonce = crypto.randomUUID();
+      payload = data;
+      scan.textContent = "다시 스캔";
+      status.textContent = "글씨와 페이지 가장자리를 확인해 주세요.";
+    } catch (e) {
+      if (active()) status.textContent = e instanceof TypeError
+        ? "로비 PC의 스캐너 연결 프로그램과 브라우저의 로컬 네트워크 권한을 확인해 주세요."
+        : e.message;
+    } finally {
+      if (active()) controls(false);
+    }
+  }
+  async function submit() {
+    if (busy || !payload || !active()) return;
+    controls(true);
+    try {
+      const receipt = await api("/api/docs", {...payload, nonce});
+      if (!active()) return;
+      close();
+      await openDocument(receipt.id);
+      if (S.user === session) notify("접수번호 " + receipt.code);
+    } catch (e) {
+      if (active()) status.textContent = e.message;
+    } finally {
+      if (active()) controls(false);
+    }
+  }
+  controls(false);
+  modal("기안서 접수", body, () => {
+    controller.abort();
+    payload = null;
+    preview.replaceChildren();
+  });
 }
 function decision(d, act) {
   const labels = { approve: "승인", revise: "수정 요청", reject: "반려" },
@@ -171,7 +246,7 @@ function replacement(d) {
       async () => {
         await api("/api/docs/" + d.id + "/revision", {
           stamp: d.stamp,
-          ...(await filePayload(file)),
+          ...(await scanPayload(file.files[0])),
         });
         close();
         await openDocument(d.id);
