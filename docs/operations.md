@@ -62,3 +62,15 @@ python -m tests.browser_smoke
 ```
 
 The browser suite creates its own temporary DB, accounts and local HTTP endpoint. Set CHROMIUM_BIN for an existing Chromium executable. For the separate Korean raster OCR check, install the Korean model and Noto CJK font and run the OCR test in [the acceptance suite](../tests/test_ocr.py). / 브라우저 검사는 가상 계정·임시 DB·로컬 HTTP 서버를 생성한다. 설치된 Chromium을 지정하려면 CHROMIUM_BIN을 사용한다. 한글 이미지 OCR 검사는 한글 언어팩과 Noto CJK 글꼴을 설치하면 실행된다.
+
+## Lobby scanner · 로비 스캐너
+
+On the lobby Windows PC, install the manufacturer's WIA driver and connect one scanner. With Python 3 installed, run the following from the project directory while the student station is in service. Replace the example with the exact school site origin. / Windows 로비 PC에 제조사 WIA 드라이버를 설치하고 스캐너 한 대를 연결한다. Python 3을 설치한 뒤 운영 중에는 프로젝트 폴더에서 아래 명령을 실행한다. 예시 주소를 실제 학교 사이트 주소로 바꾼다.
+
+```powershell
+py -3 scripts/lobby_scanner.py --origin https://approval.school.example
+```
+
+Open the school site in Edge or Chrome and allow local network access if prompted. Log in as a student, place one page on the scanner, select **스캔 시작**, inspect the image, then choose **다시 스캔** or **확인 후 제출**. Use the existing file intake for a multi-page PDF. / Edge 또는 Chrome에서 학교 사이트를 열고 로컬 네트워크 접근을 묻는 경우 허용한다. 학생으로 로그인해 원고 한 장을 올리고 **스캔 시작**을 누른다. 미리보기를 확인하고 **다시 스캔** 또는 **확인 후 제출**을 누른다. 여러 쪽 PDF는 **기존 파일로 접수**에서 선택한다.
+
+The adapter listens on 127.0.0.1:17653 and returns the scanned page to the browser in memory. After setup, verify preview orientation, legibility and successful submission using a fictional form on the actual device. / 연결 프로그램은 로비 PC 내부 주소에서만 수신하며, 스캔 이미지를 메모리에서 브라우저로 전달한다. 설치 후 실제 기기에서 가상 기안서로 미리보기 방향·판독성·접수를 확인한다.

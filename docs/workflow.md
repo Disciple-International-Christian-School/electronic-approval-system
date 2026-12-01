@@ -10,7 +10,7 @@ The first use case is computer-lab approval. Today a student may carry a paper f
 
 | Step · 단계 | School workflow · 학교 운영 흐름 |
 |---|---|
-| Intake · 접수 | Register the scan. Recognize the name on the form and link the requester to a DICS Core student number before routing. The team proposed adding a student-number field to the paper form. / 스캔본을 등록한다. 기안서의 이름을 인식해 DICS Core 학번과 기안자를 연결한 뒤 결재를 시작한다. 종이 양식에 학번 칸을 추가하자는 제안이 있다. |
+| Intake · 접수 | The student scans a page, previews it and selects rescan or submit. Register the confirmed page. Recognize the name on the form and link the requester to a DICS Core student number before routing. The team proposed adding a student-number field to the paper form. / 학생이 직접 스캔하고 미리보기에서 재스캔 또는 제출을 선택한다. 제출을 확정한 스캔본을 등록한다. 기안서의 이름을 인식해 DICS Core 학번과 기안자를 연결한 뒤 결재를 시작한다. 종이 양식에 학번 칸을 추가하자는 제안이 있다. |
 | Review · 결재 | Deliver the current version to the designated approver for this step. They can approve, request changes or reject from a phone or PC. / 해당 단계 담당자에게 현재 버전을 전달한다. 담당자는 휴대폰이나 PC에서 승인·수정 요청·반려 중 하나를 선택한다. |
 | Approve · 승인 | Record the decision and forward to the next approver automatically. Approval at the last step completes the request. The exact route is a school decision. / 처리 결과를 기록하고 다음 결재자에게 자동 전달한다. 마지막 단계에서 승인하면 결재가 완료된다. 실제 결재 순서는 학교가 정해야 한다. |
 | Request changes · 수정 요청 | The approver records a reason. The student receives the request and relevant file privately, reviews the reason and resubmits under the same request. Keep the original and revised versions and their decisions linked. Who reviews the revision next is open. / 결재자가 수정 사유를 작성한다. 학생은 요청과 해당 파일을 비공개로 확인한 뒤 같은 기안 건에 수정본을 제출한다. 원본·수정본과 각 결재 이력을 연결한다. 수정본을 다음에 누가 심사할지는 미정이다. |

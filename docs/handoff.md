@@ -12,3 +12,5 @@
 ## New session prompt · 새 세션에서 쓸 문장
 
 > Read AGENTS.md and docs/handoff.md on the latest shared branch. Summarize the latest completed milestone and continue with the first open action. / 최신 공유 브랜치의 AGENTS.md와 docs/handoff.md를 읽고, 마지막 완료 지점을 요약한 뒤 첫 미결 작업부터 이어가 줘.
+
+Local branch `lobby-scan` adds one-page Windows WIA capture and student preview to the PR implementation. Verify the school's actual device using the [setup instructions](operations.md). / 로컬 브랜치에서 학생 직접 스캔·미리보기를 추가했다. [설치 안내](operations.md)에 따라 학교 실물 스캐너를 검증한다.
