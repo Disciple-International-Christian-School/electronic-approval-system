@@ -5,12 +5,17 @@ import ssl
 from email.message import EmailMessage
 from urllib.parse import urlsplit
 
+from . import subjects
 from .db import database, now
 from .flow import delegation, queue
 
 
 def schedule(t):
     with database(True) as con:
+        for task in con.execute(
+            "SELECT * FROM approval_tasks WHERE state='pending' AND started<=?", (t - 7200,)
+        ):
+            subjects.notify(con, task, "reminder")
         assignments = con.execute(
             """SELECT d.id,d.since,s.uid FROM docs d JOIN steps s ON s.doc=d.id AND s.seq=d.step
             WHERE d.status='pending'"""
@@ -35,21 +40,27 @@ def claim(t):
     with database(True) as con:
         while True:
             job = con.execute(
-                """SELECT o.*,u.email,d.code,d.rev current_rev,d.step current_step,d.status,s.uid principal
-                FROM outbox o JOIN docs d ON d.id=o.doc JOIN users u ON u.id=o.uid JOIN steps s ON s.doc=d.id AND s.seq=o.step
+                """SELECT o.*,u.email,d.code,d.rev current_rev,d.step current_step,d.status,s.uid principal,
+                       task.id task_id, task.uid task_owner, task.state task_state
+                FROM outbox o JOIN docs d ON d.id=o.doc JOIN users u ON u.id=o.uid
+                LEFT JOIN steps s ON s.doc=d.id AND s.seq=o.step
+                LEFT JOIN approval_tasks task ON task.doc=o.doc AND task.id=o.step
                 WHERE o.state IN ('queued','sending') AND o.due<=? ORDER BY o.due,o.id LIMIT 1""",
                 (t,),
             ).fetchone()
             if not job:
                 return None
-            valid = (
-                job["status"] == "pending"
-                and job["rev"] == job["current_rev"]
-                and job["step"] == job["current_step"]
-                and (
+            if job["task_id"] is not None:
+                assigned = job["task_state"] == "pending" and job["uid"] == job["task_owner"]
+            else:
+                assigned = job["step"] == job["current_step"] and (
                     job["uid"] == job["principal"]
                     or delegation(con, job["principal"], job["uid"], t)
                 )
+            valid = (
+                assigned
+                and job["status"] == "pending"
+                and job["rev"] == job["current_rev"]
             )
             if not valid:
                 con.execute(

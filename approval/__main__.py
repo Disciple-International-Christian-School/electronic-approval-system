@@ -1,5 +1,6 @@
 import argparse
 import getpass
+import json
 import os
 import secrets
 import sqlite3
@@ -9,7 +10,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from . import admin, identity
+from . import admin, identity, school_intake, school_roster
 from .db import Issue, database, hashed, initialize, path, required
 from .web import app
 
@@ -48,6 +49,7 @@ def demo_seed():
         ("staff", "subject", "과목 담당"),
         ("staff", "daehwan", "대환 선생님"),
         ("staff", "principal", "교장 선생님"),
+        ("staff", "science", "과학 선생님"),
     ]
     passwords = []
     with database(True) as con:
@@ -74,7 +76,7 @@ def demo_seed():
         uid = con.execute("SELECT id FROM users WHERE role='admin'").fetchone()[0]
         staff = [
             r[0]
-            for r in con.execute("SELECT id FROM users WHERE role='staff' ORDER BY id")
+            for r in con.execute("SELECT id FROM users WHERE role='staff' AND login<>'science' ORDER BY id")
         ]
     admin.save_route(
         {"id": uid, "role": "admin"},
@@ -83,6 +85,17 @@ def demo_seed():
             "keywords": ["컴퓨터실 사용", "컴퓨터실 이용", "Computer Lab"],
             "steps": staff,
         },
+    )
+    school_roster.configure(
+        {
+            "manager": "daehwan",
+            "principal": "principal",
+            "students": {"2601": "2-1", "2602": "2-2"},
+            "classes": {
+                "2-1": {"수학": "subject", "과학": "science", "영어": "subject"},
+                "2-2": {"수학": "science", "과학": "subject", "영어": "subject"},
+            },
+        }
     )
     print("로컬 데모용 신규 계정입니다. 이 출력은 개인적으로 보관하세요.")
     for row in passwords:
@@ -120,6 +133,12 @@ def main():
     add.add_argument("login")
     back = subs.add_parser("backup")
     back.add_argument("destination")
+    directory = subs.add_parser("configure-school")
+    directory.add_argument("json_file")
+    for command in ("print-form", "sample-scan"):
+        form = subs.add_parser(command)
+        form.add_argument("destination")
+        form.add_argument("--student", required=(command == "sample-scan"))
     opt = parser.parse_args()
     initialize()
     if opt.cmd == "serve":
@@ -137,6 +156,24 @@ def main():
         bootstrap(required(opt.login, "관리자 ID", 64))
     elif opt.cmd == "demo":
         demo_seed()
+    elif opt.cmd == "configure-school":
+        try:
+            config = json.loads(Path(opt.json_file).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise Issue("학교 배정표 JSON 파일을 확인해 주세요.") from exc
+        school_roster.configure(config)
+    elif opt.cmd in ("print-form", "sample-scan"):
+        user = {"role": "admin"}
+        if opt.student:
+            number = identity.student_number(opt.student)
+            profile = identity.lookup(number)
+            if not profile:
+                raise Issue("학교 명단에 학생이 없습니다.")
+            user = {"role": "student", "login": number, "label": profile[1]}
+        render = school_intake.fixture_scan if opt.cmd == "sample-scan" else school_intake.template
+        body = render(user)
+        with open(opt.destination, "xb") as output:
+            output.write(body)
     elif opt.cmd == "backup":
         backup(opt.destination)
 
