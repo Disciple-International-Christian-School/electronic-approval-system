@@ -33,3 +33,7 @@ Append milestones in chronological order. Include the date, outcome and verifica
 
 - Added registration from a signed, subject-marked paper form and routed it to the student's class teachers, fixed coordinator and principal. / 학생리더 서명과 줄별 과목 표시가 있는 양식을 접수하고, 해당 학년·반 과목 선생님들과 지정 담당 선생님, 교장 선생님에게 순서에 맞게 전달하도록 했다.
 - Added per-subject draft and completion, direct strikethroughs on the scan, explicit rejection and per-subject lobby results. Whole-request rejection preserves previous approvals in history and closes reapplication under that receipt. / 과목별 초안·결재 완료, 원본 취소선, 거절 확인과 로비 과목별 표시를 추가했다. 전체 거절 시 이전 승인을 이력에 보존하며 재신청은 새 서명 양식으로 접수한다.
+
+## 2026-12-01 · School paper form / 학교 종이 기안서
+
+- Recorded the existing supervisor signature field, the student number and name fields, and the 12 printed choices for each activity. / 기존 감독자 서명란, 학번·이름 입력란과 활동별로 표시할 선택 항목 12개를 기록했다.
