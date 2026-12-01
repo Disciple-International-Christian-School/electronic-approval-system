@@ -41,6 +41,30 @@ export const field = (name, el) => h("label", {}, name, el);
 export const input = (type, attrs = {}) => h("input", { type, ...attrs });
 export const statusTag = (k) =>
   h("span", { class: "status " + k }, states[k] || k);
+const reviewStages = {
+  subjects: "과목별 결재 중",
+  manager: "담당 선생님 결재 대기",
+  principal: "교장 선생님 최종 결재 대기",
+};
+export const schoolStage = (stage, status) =>
+  reviewStages[stage] || (status === "approved" ? "교장 최종 승인" : "결재 종료");
+export function subjectList(subjects, documentStatus) {
+  const stateLabel = { pending: "대기", approved: "승인", partial: "일부 승인", rejected: "거절" };
+  const useLabel = { allowed: "사용 가능", partial: "일부 사용 가능", denied: "최종 사용 불가" };
+  const terminal = ["approved", "rejected"].includes(documentStatus);
+  return h(
+    "ul", { class: "subject-list", "aria-label": "과목별 상태" },
+    subjects.map(({name, state, use}) => {
+      let label = stateLabel[state];
+      if (terminal) label = useLabel[use];
+      else if (use === "denied" && state !== "rejected") label = "취소";
+      const color = use === "denied" ? "rejected"
+        : use === "allowed" || use === "partial" ? "approved" : "pending";
+      const subjectName = use === "denied" ? h("del", {}, name) : name;
+      return h("li", { class: "subject-chip " + color }, subjectName, " " + label);
+    }),
+  );
+}
 export const fmt = (t) =>
   new Intl.DateTimeFormat("ko-KR", {
     dateStyle: "short",
@@ -383,13 +407,14 @@ export async function board() {
           return b;
         }),
       );
+      const bySubject = data.items.some((d) => d.subjects?.length);
       const table = h(
         "table",
         {},
         h(
           "thead",
           {},
-          h("tr", {}, h("th", {}, "접수번호"), h("th", {}, "진행 상태")),
+          h("tr", {}, h("th", {}, "접수번호"), h("th", {}, "진행 상태"), bySubject ? h("th", {}, "과목별 상태") : null),
         ),
         h(
           "tbody",
@@ -399,14 +424,15 @@ export async function board() {
               "tr",
               {},
               h("td", { class: "code" }, d.code),
-              h("td", {}, statusTag(d.status)),
+              h("td", {}, statusTag(d.status), d.stage ? h("small", {class:"stage-name"}, schoolStage(d.stage,d.status)) : null),
+              bySubject ? h("td", {}, d.subjects?.length ? subjectList(d.subjects, d.status) : "—") : null,
             ),
           ),
         ),
       );
       content.replaceChildren(
         data.items.length
-          ? table
+          ? h("div", { class: "tablewrap" }, table)
           : empty(
               "표시할 기안서가 없습니다.",
               S.q || S.status
@@ -485,10 +511,10 @@ export async function portal() {
             h(
               "small",
               {},
-              d.code + " · 개정 " + d.rev + " · " + fmt(d.updated),
+              d.code + (d.subjects?.length ? " · " : " · 개정 " + d.rev + " · ") + fmt(d.updated),
             ),
           ),
-          statusTag(d.status),
+          h("div", { class: "docrow-status" }, d.stage ? h("b", {}, schoolStage(d.stage,d.status)) : statusTag(d.status), d.subjects?.length ? subjectList(d.subjects, d.status) : null),
         ),
       );
       list.replaceChildren(

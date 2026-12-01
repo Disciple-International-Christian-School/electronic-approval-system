@@ -19,6 +19,8 @@ import {
   onRefresh,
 } from "./ui.js";
 
+import { displaySchool } from "./subject-work.js";
+
 const eventNames = {
   submit: "제출 완료",
   routed: "결재선 확정",
@@ -52,6 +54,7 @@ export function newScan() {
   if (S.user?.role === "student") return scannerIntake();
   uploadIntake();
 }
+const templateLink = () => h("a", { class: "formlink", href: "/api/school/form.pdf", target: "_blank", rel: "noopener" }, "작성용 기안서 양식 열기 (PDF)");
 function uploadIntake() {
   const file = fileInput(),
     session = S.user;
@@ -64,8 +67,9 @@ function uploadIntake() {
       h(
         "p",
         { class: "muted" },
-        "첫 페이지에 기안서 양식명과 학번을 넣어 주세요. 인식 결과에 따라 담당자에게 전달됩니다.",
+        "이름과 학번을 확인하고, 활동 한 줄마다 과목 한 칸을 색칠하세요. 학생리더의 서명을 직접 받은 뒤 양식 전체를 스캔해 주세요.",
       ),
+      templateLink(),
       field("스캔 파일 (PDF·JPG·PNG, 최대 12MB)", file),
     ],
     "접수하기",
@@ -90,11 +94,11 @@ function scannerIntake() {
   const controller = new AbortController();
   let payload, nonce, busy = false;
   const preview = h("div", {class: "scan-preview"});
-  const status = h("p", {role: "status"}, "기안서 한 장을 스캐너에 올려 주세요.");
+  const status = h("p", {role: "status"}, "과목을 한 줄에 하나씩 표시하고 학생리더 서명을 받은 기안서를 스캐너에 올려 주세요.");
   const scan = btn("스캔 시작", capture, "btn");
   const confirm = btn("확인 후 제출", submit, "btn");
   const upload = btn("기존 파일로 접수", uploadIntake);
-  const body = h("div", {class: "stack"}, status, preview, actions(scan, confirm, upload));
+  const body = h("div", {class: "stack"}, status, templateLink(), preview, actions(scan, confirm, upload));
   const active = () => !controller.signal.aborted && S.user === session && body.isConnected;
   function controls(working) {
     busy = working;
@@ -432,11 +436,15 @@ function reader(d, edit) {
   display();
   return shell;
 }
-export async function openDocument(id) {
+export async function openDocument(id, carriedDrafts) {
   const epoch = enter("detail");
   try {
     const d = await api("/api/docs/" + id);
     if (S.seq !== epoch) return;
+    if (d.school) {
+      displaySchool(d, epoch, openDocument, newScan, carriedDrafts);
+      return;
+    }
     const back = btn("목록으로", portal);
     const heading = h(
       "div",
@@ -856,7 +864,7 @@ export async function settings() {
           btn("승인자 등록", () => staffForm(c)),
         ),
         section(
-          "결재선",
+          "기존 양식 결재선",
           ...routes,
           btn("결재선 추가", () => routeEditor(c, null)),
         ),
