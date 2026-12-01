@@ -2,13 +2,12 @@
 
 | Field · 항목 | Checkpoint · 재개 지점 |
 |---|---|
-| Date and branch · 날짜·브랜치 | 2026-11-26 · `main` |
-| Scope completed · 완료 범위 | Initial repository, bilingual [workflow](workflow.md), [decisions](decisions.md), [working agreement](../AGENTS.md) and [changelog](../CHANGELOG.md). / 저장소 초기화, 영한 운영 흐름·결정 기록·협업 규칙·변경 이력을 구성했다. |
-| Latest addition · 최근 반영 | The [initial plan](initial-plan.md) documents signature bottlenecks and the origin of the reviewer-edit path in D03. / [초기 기획안](initial-plan.md)에 서명 대기가 생긴 배경과 D03 결재자 직접 수정안의 출처를 정리했다. |
-| Implementation · 구현 상태 | Requirements and documentation stage. Application UI, database, scan recognition, DICS Core lookup and notifications await implementation. / 요구사항 문서화 단계다. 앱 화면·DB·스캔 인식·DICS Core 조회·알림은 구현 전이다. |
-| Verification · 검증 | Run `python3 scripts/check_docs.py` from the checkout to reproduce the document check. The workflow walkthroughs describe future acceptance cases. / 저장소 루트에서 문서 검사를 재현할 수 있다. 운영 문서의 시나리오는 향후 구현 검증용이다. |
-| First action · 가장 먼저 할 일 | Resolve D01 with a fictional request marked **Changes requested**. Agree what a passerby sees, what the student enters, how identity is verified, and when the private view closes. Record the answer in [decisions](decisions.md). / **수정 요청** 상태의 가상 기안 한 건으로 D01을 정한다. 행인이 보는 정보, 학생 입력값, 본인 확인 방법, 비공개 화면이 닫히는 시점을 합의해 결정 기록에 남긴다. |
-| Following decisions · 후속 결정 | D02 approval route and D03 revision routing precede implementation of the approval transitions. D04–D06 cover matching, reminders and exceptional delegation. / 결재 상태 전환 구현 전에 D02 결재선과 D03 수정본 경로를 정한다. D04~D06은 매칭·지연 알림·예외 대리 결재다. |
+| Date and branch · 날짜·브랜치 | 2026-11-30 · `feature/approval-workflow` based on upstream `2e07824`. / 원본의 문서 이력을 유지한 기능 브랜치. |
+| Completed · 구현 범위 | SQLite workflow, scan matching, CORE identity adapter, all three role screens and the public board, editable scans, archive and delivery worker. / DB 결재 로직·스캔 매칭·CORE 어댑터·역할별 화면·공개 현황판·문서 수정·보관·알림 작업자. |
+| Verification · 검증 | 20 domain/HTTP/OCR tests passed, including Korean raster OCR, concurrent decisions, retry timing, role and UUID isolation, and backup integrity. Chromium passed the phone-width and desktop journey with private correction, idle return, reapproval and final PDF. / 도메인·HTTP·OCR 20건 통과. 한글 이미지 판독, 동시 승인, 알림 시각, 권한·학번 변경·백업을 확인했다. 모바일 폭과 데스크톱 브라우저에서 수정·시간 만료·재승인·최종 PDF를 확인했다. |
+| Repository handoff · 저장소 인계 | Target is Haeun-Jo-09/electronic-approval-system. Use a writable fork and open a PR from this branch; check the actual GitHub branch and PR before claiming publication. / 원본에 쓰기 권한이 없으면 포크에서 이 브랜치로 PR을 연다. 원격 브랜치와 PR을 확인해야 게시가 완료된다. |
+| First operating action · 운영 확인 | Run the [isolated demo](operations.md) with school staff; agree D02 routes and D03 restart policy, then test live CORE, roster RPC and mobile mail in an authorized school environment. / 격리된 시연에서 담당자와 결재선·재승인 정책을 확정하고 학교 환경에서 CORE·단건 조회·휴대폰 메일 수신을 확인한다. |
+| Open decisions · 미결 | D01 display period, D02–D06 school-specific choices and notification channel. / 로비 게시 기간과 D02~D06의 학교 운영값, 알림 채널은 [결정 기록](decisions.md)에 정리했다. |
 
 ## New session prompt · 새 세션에서 쓸 문장
 

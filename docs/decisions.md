@@ -20,3 +20,16 @@ The [initial plan](initial-plan.md) gives D02 its example reviewers and D03 its 
 ## Recording an outcome · 결정 반영 방법
 
 Keep the ID. Add the date, agreed rule and its reason under that ID, then update the workflow and handoff. If an agreement changes, retain the earlier dated outcome and link the replacement. / ID를 유지하고 결정일·합의한 규칙·이유를 해당 항목에 남긴 뒤 운영 문서와 인수인계를 갱신한다. 합의가 바뀌면 이전 결정 기록을 보존하고 새 결정으로 연결한다.
+
+## 2026-11-30 implementation baseline · 구현 기준
+
+These are the requested rules and reversible prototype defaults. School sign-off is still needed for the listed operating choices. / 사용자 요구와 변경 가능한 구현 기본값을 구분했다. 운영 항목은 학교 확정이 필요하다.
+
+| ID | Implemented · 구현 | School decision · 학교 결정 |
+|---|---|---|
+| D01 | Public receipt code + state, 5-second polling. Private details require CORE 4-digit number and 6-digit PIN. Private view clears on logout or two idle minutes. / 로비는 접수번호·상태를 5초마다 갱신한다. 학번·PIN 인증 후 상세를 열고 로그아웃 또는 2분 미사용 시 닫는다. | Public terminal rows expire seven days after completion/rejection as a configurable-in-code default. / 완료·반려 건의 7일 표시 기간 확정. |
+| D02 | Each form has an administrator-managed ordered route. Its steps are copied at intake. / 유형별 결재선을 관리자 설정으로 저장하고 건별로 복사한다. | Confirm real staff and routes. / 학교의 실제 담당자와 필수 순서 확정. |
+| D03 | Student edits after a reasoned change request/rejection. Same receipt, latest file, prior hashes and decisions retained; current default restarts at step one. / 사유 확인 후 학생이 취소선·글씨 삽입 또는 파일 교체로 재제출한다. 접수번호·개정 이력을 이어 가고 첫 단계부터 재승인한다. | Confirm restart policy. Reviewer direct editing remains an earlier proposal. / 재승인 범위와 초기안의 결재자 직접 수정 허용 여부 확정. |
+| D04 | Match first-page heading/filename and labeled student number; administrator scans also need the CORE name to match for automatic delivery. Ambiguous cases are held for a human. / 양식명·학번을 확인하며 관리자 접수 자동 전달에는 CORE 성명까지 대조한다. 모호한 건은 담당자가 확인한다. | Approve staff-only lookup and test actual forms. / 관리자 단건 조회 승인 및 실물 양식 판독 검증. |
+| D05 | One reminder after two elapsed hours per step. Queue state, retry and failures are visible. SMTP is implemented. / 단계별 실제 경과 2시간 후 1회 알린다. 전송 대기·재시도·실패를 확인할 수 있으며 이메일로 연결할 수 있다. | Confirm phone delivery channel and school-hour exceptions. / 휴대폰 수신 채널과 수업 외 시간 처리 확정. |
+| D06 | Delegation is off by default. Enabling it permits an administrator to specify the term, reason and school authority; both actors are recorded. / 기본 꺼짐. 활성 시 관리자가 기간·사유·근거를 지정하며 원 담당자와 대리자를 기록한다. | Approve exceptional long-absence policy and authorizing role. / 장기 부재 예외 규정·지정 권한 확정. |

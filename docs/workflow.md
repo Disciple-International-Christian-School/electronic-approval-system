@@ -39,3 +39,14 @@ The first use case is computer-lab approval. Today a student may carry a paper f
 1. Submit a fictional form. After identity matching, the first reviewer sees it. The student sees submission progress at the lobby. / 가상 기안서를 접수한다. 신원 매칭 후 첫 결재자가 문서를 받고 학생은 로비에서 진행 상황을 확인한다.
 2. Request a correction. A passerby can see the status. Only the authorized student or staff can open the reason and file. Attach a revision and check that the original decision remains available to authorized staff. / 수정을 요청한다. 지나가는 사람은 상태를 볼 수 있고 권한 있는 학생이나 교직원만 사유와 파일을 열 수 있다. 수정본 제출 후에도 담당자가 원래 처리 기록을 확인할 수 있어야 한다.
 3. On separate fictional cases, exercise intermediate approval, final approval and rejection. Verify the next reviewer, final archive and stopped routing respectively. / 서로 다른 가상 기안으로 중간 승인·최종 승인·반려를 확인한다. 각각 다음 결재자에게 전달됐는지, 최종본이 보관됐는지, 전달이 종료됐는지 확인한다.
+
+## Implemented transitions · 구현된 상태 전환
+
+| Starting state · 시작 | Action and result · 동작과 결과 |
+|---|---|
+| New · 신규 | Store the receipt, current PDF and first revision. Route on a unique match, otherwise keep Submitted in the admin queue. / 접수번호·PDF·개정 1을 저장한다. 매칭 확정 시 승인 대기, 미확정 시 제출 완료로 관리자 확인함에 둔다. |
+| Awaiting approval · 승인 대기 | Current approver or authorized deputy approves into the next step or Approved; a reasoned request changes to Changes requested or Rejected. / 현재 담당자 또는 유효한 대리자가 승인하면 다음 단계 또는 승인 완료로 전환한다. 사유와 함께 수정 요청·반려가 가능하다. |
+| Changes requested or Rejected · 수정 요청·반려 | Authenticated owner revises the file. Store latest bytes and historical hashes, increment revision, restart the frozen route. / 본인 인증 학생이 수정본을 제출하면 최신 파일·이전 개정 해시를 보존하고 최초 결재선의 첫 단계로 되돌린다. |
+| Approved · 승인 완료 | Student views the final scan. Authorized staff download or print the PDF with a decision record. / 학생은 최종 스캔을 조회하며, 권한 있는 교직원은 결재 기록을 첨부한 PDF를 내려받거나 출력한다. |
+
+An unrelated reviewer cannot read the document by its URL. Staff who previously acted on the case can reopen the approved archive; step-specific notifications stop once their stage closes. / 담당 권한이 없는 사용자는 주소를 알아도 문서를 열 수 없다. 승인에 참여한 교직원은 최종 보관본을 다시 볼 수 있고, 이전 단계가 닫히면 해당 단계의 미발송 알림은 취소한다.
