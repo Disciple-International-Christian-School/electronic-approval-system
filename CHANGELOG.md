@@ -21,3 +21,8 @@ Append milestones in chronological order. Include the date, outcome and verifica
 
 - Verified CORE UUID ownership, conservative staff-scan matching, revision replacement, access checks, reminder timing, simultaneous decisions, Korean OCR, backup and browser journeys with fictional data. / 가상 데이터로 CORE 소유권, 관리자 스캔 대조, 최신본 교체, 접근권한, 재알림 시각, 동시 승인, 한글 OCR, 백업 및 브라우저 경로를 확인했다.
 - Added the reproducible test suite, CI definition, operating instructions and D01–D06 implementation defaults. School pilot connections remain to be verified. / 재현용 테스트·CI 정의·운영 설명서·결정별 구현 기본값을 추가했다. 실제 학교 연동 검증은 남아 있다.
+
+## 2026-12-01 · Reliable intake and classification / 접수 재시도와 미분류 처리
+
+- Kept the receipt tied to the first scan and title across retries and revisions. Verified a lost response and a changed file through the student upload screen. / 접수 재시도를 첫 스캔과 제목에 연결했다. 학생 접수 화면에서 응답 유실 후 같은 파일 재시도와 다른 파일 선택을 검증했다.
+- Allowed administrators to route verified student submissions during a roster outage. Office intake still requires a roster match. Added HTTP coverage for wrong student numbers, duplicate routing and private office receipts. / 명부 조회가 중단되어도 관리자가 본인 인증 학생의 미분류 건을 결재자에게 배정할 수 있게 했다. 교직원 대리 접수에는 명부 확인을 유지하고 학번 불일치, 중복 배정, 미확인 문서의 비공개 처리를 HTTP로 검증했다.
