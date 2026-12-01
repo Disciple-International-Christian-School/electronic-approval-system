@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from . import admin, flow, identity, notifications, queries, scans
+from . import admin, flow, identity, notifications, queries, scans, school_intake, subjects
 from .db import Issue, database, initialize, record
 
 STATIC = Path(__file__).with_name("static")
@@ -154,10 +154,28 @@ async def docs(req):
     async with req.app[LOCK]:
         data = await payload(req)
         raw = scans.upload(data)
-        result = await pdf_job(req, scans.scan, raw, data.get("filename"))
-        u = user(req)
-        d = await asyncio.to_thread(flow.submit, u, data.get("nonce"), result)
+        d = await pdf_job(
+            req, school_intake.submit, u, data.get("nonce"), raw, data.get("filename"),
+            req.cookies.get("dics_session"),
+        )
     return web.json_response({"id": d["id"], "code": d["code"]}, status=201)
+
+
+async def school_form(req):
+    u = user(req)
+    if u["role"] not in ("admin", "student"):
+        raise Issue("학생 또는 접수 담당자만 양식을 받을 수 있습니다.", 403)
+    body = await pdf_job(req, school_intake.template, u)
+    return web.Response(
+        body=body,
+        content_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="DICS-school-form.pdf"'},
+    )
+
+
+def document_page(u, doc_id, stamp, page):
+    body, _ = queries.file_data(u, doc_id, stamp)
+    return scans.page_image(body, page)
 
 
 async def document(req):
@@ -179,8 +197,7 @@ async def document(req):
                 stamp = int(req.query.get("v", "0"))
             except ValueError:
                 raise Issue("개정 번호를 확인해 주세요.")
-            body, _ = queries.file_data(u, doc_id, stamp)
-            image = await pdf_job(req, scans.page_image, body, page_number(req))
+            image = await pdf_job(req, document_page, u, doc_id, stamp, page_number(req))
             return web.Response(body=image, content_type="image/png")
     if req.method == "POST":
         if action == "revision":
@@ -203,7 +220,13 @@ async def document(req):
                     method = "replacement"
                 flow.revised(user(req), doc_id, data, body, method)
         elif action == "decision":
-            flow.decide(u, doc_id, await payload(req))
+            data = await payload(req)
+            with database() as con:
+                school = flow.is_school(con, doc_id)
+            if school:
+                result = await asyncio.to_thread(subjects.act, u, doc_id, data)
+                return web.json_response(result)
+            flow.decide(u, doc_id, data)
         elif action == "route":
             await asyncio.to_thread(flow.manual, u, doc_id, await payload(req))
         else:
@@ -242,7 +265,7 @@ async def manage(req):
 
 async def static(req):
     filename = req.match_info.get("file", "index.html")
-    if filename not in ("index.html", "ui.js", "work.js", "style.css", "mark.svg"):
+    if filename not in ("index.html", "ui.js", "work.js", "subject-work.js", "style.css", "mark.svg"):
         raise web.HTTPNotFound()
     return web.FileResponse(STATIC / filename)
 
@@ -289,6 +312,7 @@ def app(origin=None, worker=True):
         web.get("/", static),
         web.get("/assets/{file}", static),
         web.get("/api/board", public),
+        web.get("/api/school/form.pdf", school_form),
         web.post("/api/login", auth),
         web.post("/api/logout", logout),
         web.get("/api/me", me),

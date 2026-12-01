@@ -41,6 +41,12 @@ def database(write=False):
         con.close()
 
 
+def _schema(con, name):
+    for statement in Path(__file__).with_name(name).read_text().split(";"):
+        if statement.strip():
+            con.execute(statement)
+
+
 def initialize():
     path().parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd = os.open(path(), os.O_CREAT | os.O_RDWR, 0o600)
@@ -50,19 +56,21 @@ def initialize():
         con.execute("PRAGMA journal_mode=WAL")
         con.execute("BEGIN IMMEDIATE")
         version = con.execute("PRAGMA user_version").fetchone()[0]
-        if version > 1:
+        if version > 2:
             raise RuntimeError("지원하는 버전보다 최신 DB입니다.")
         if version == 0:
-            sql = Path(__file__).with_name("schema.sql").read_text()
-            for statement in sql.split(";"):
-                if statement.strip():
-                    con.execute(statement)
+            _schema(con, "schema.sql")
             for table in ("events", "versions", "admin_log"):
                 for verb in ("UPDATE", "DELETE"):
                     con.execute(
                         f"CREATE TRIGGER immutable_{table}_{verb} BEFORE {verb} ON {table} BEGIN SELECT RAISE(ABORT,'append-only'); END"
                     )
-            con.execute("PRAGMA user_version=1")
+        if version < 2:
+            _schema(con, "subject_schema.sql")
+            con.execute("""CREATE TRIGGER lock_final_task BEFORE UPDATE ON approval_tasks
+                        WHEN OLD.finished IS NOT NULL
+                        BEGIN SELECT RAISE(ABORT,'finalized task'); END""")
+            con.execute("PRAGMA user_version=2")
         mode = "demo" if os.getenv("DICS_DEMO") == "1" else "school"
         con.execute("CREATE TABLE IF NOT EXISTS installation (mode TEXT PRIMARY KEY)")
         saved = con.execute("SELECT mode FROM installation").fetchone()
@@ -70,6 +78,8 @@ def initialize():
             raise RuntimeError("운영 DB와 데모 DB는 별도 경로를 사용하세요.")
         if not saved:
             con.execute("INSERT INTO installation VALUES(?)", (mode,))
+        from . import school_roster
+        school_roster.initialize(con)
         con.commit()
     finally:
         con.close()

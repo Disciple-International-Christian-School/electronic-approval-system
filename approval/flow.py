@@ -61,6 +61,17 @@ def delegation(con, uid, deputy, t):
     ).fetchone()
 
 
+def is_school(con, doc_id):
+    return bool(con.execute(
+        "SELECT 1 FROM approval_tasks WHERE doc=? LIMIT 1", (doc_id,)
+    ).fetchone())
+
+
+def legacy_only(con, doc_id):
+    if is_school(con, doc_id):
+        raise Issue("과목별 결재 화면에서 처리해 주세요.", 403)
+
+
 def actor_for(con, doc, user):
     if doc["status"] != "pending" or user["role"] != "staff":
         return None
@@ -213,6 +224,7 @@ def submit(user, nonce, scan_result):
 
 
 def awaiting_classification(con, doc_id, data):
+    legacy_only(con, doc_id)
     d = get(con, doc_id)
     check_stamp(d, data)
     if d["status"] != "submitted":
@@ -257,6 +269,7 @@ def decide(user, doc_id, data):
         required(data.get("reason"), "처리 사유", 2000) if action != "approve" else ""
     )
     with database(True) as con:
+        legacy_only(con, doc_id)
         d = get(con, doc_id)
         access(con, d, user)
         check_stamp(d, data)
@@ -289,6 +302,7 @@ def decide(user, doc_id, data):
 
 def revised(user, doc_id, data, body, method):
     with database(True) as con:
+        legacy_only(con, doc_id)
         d = get(con, doc_id)
         access(con, d, user)
         check_stamp(d, data)

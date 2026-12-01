@@ -2,7 +2,7 @@ import os
 
 import pymupdf as pdf
 
-from . import flow
+from . import flow, school_reads, subjects
 from .db import Issue, database, now, rows
 
 LABELS = {
@@ -25,7 +25,9 @@ def list_docs(user, search, status, page):
         filters.append(
             """((d.status='pending' AND (s.uid=? OR (? AND EXISTS (SELECT 1 FROM delegates g WHERE
             g.principal=s.uid AND g.deputy=? AND g.starts<=? AND g.ends>? AND g.revoked IS NULL))))
-            OR (d.status='approved' AND EXISTS (SELECT 1 FROM events e WHERE e.doc=d.id AND e.action='approve' AND e.actor=?)))"""
+            OR (d.status='approved' AND EXISTS (SELECT 1 FROM events e WHERE e.doc=d.id AND e.action='approve' AND e.actor=?))
+            OR EXISTS (SELECT 1 FROM approval_tasks t WHERE t.doc=d.id AND t.uid=?
+                       AND t.state IN ('pending','approved','rejected')))"""
         )
         params += [
             user["id"],
@@ -33,6 +35,7 @@ def list_docs(user, search, status, page):
             user["id"],
             now(),
             now(),
+            user["id"],
             user["id"],
         ]
     if status == "overdue":
@@ -59,6 +62,7 @@ def list_docs(user, search, status, page):
             + " ORDER BY d.updated DESC,d.id DESC LIMIT 30 OFFSET ?",
             [*params, page * 30],
         )
+        school_reads.add_summaries(con, items)
         return {"items": items, "total": count}
 
 
@@ -81,11 +85,14 @@ def board(search, status, page):
             args.append(status)
         items = rows(
             con,
-            "SELECT code,status"
+            "SELECT id,code,status,step"
             + base
             + " ORDER BY updated DESC,id DESC LIMIT 12 OFFSET ?",
             [*args, page * 12],
         )
+        school_reads.add_summaries(con, items)
+        for item in items:
+            del item["id"], item["step"]
         return {
             "items": items,
             "total": con.execute("SELECT count(*)" + base, args).fetchone()[0],
@@ -97,24 +104,32 @@ def board(search, status, page):
 def detail(user, doc_id):
     with database() as con:
         d = flow.get(con, doc_id)
-        flow.access(con, d, user)
-        d["can_decide"] = bool(flow.actor_for(con, d, user))
-        d["can_revise"] = d["owner"] == user["id"] and d["status"] in (
-            "revision",
-            "rejected",
-        )
-        d["steps"] = rows(
-            con,
-            "SELECT s.seq,u.label FROM steps s JOIN users u ON u.id=s.uid WHERE s.doc=? ORDER BY s.seq",
-            (doc_id,),
-        )
-        d["events"] = rows(
-            con,
-            """SELECT e.rev,e.step,e.action,actor.label actor,p.label principal,e.delegation,e.reason,e.at
-            FROM events e JOIN users actor ON actor.id=e.actor LEFT JOIN users p ON p.id=e.principal
-            WHERE e.doc=? ORDER BY e.id DESC""",
-            (doc_id,),
-        )
+        if flow.is_school(con, doc_id):
+            school_reads.access(con, d, user)
+            d["school"] = school_reads.private_projection(con, d, user)
+            d["can_decide"] = bool(d["school"]["tasks"])
+            d["can_revise"] = False
+            d["steps"] = []
+            d["events"] = school_reads.decision_events(con, d, user)
+        else:
+            flow.access(con, d, user)
+            d["can_decide"] = bool(flow.actor_for(con, d, user))
+            d["can_revise"] = d["owner"] == user["id"] and d["status"] in (
+                "revision",
+                "rejected",
+            )
+            d["steps"] = rows(
+                con,
+                "SELECT s.seq,u.label FROM steps s JOIN users u ON u.id=s.uid WHERE s.doc=? ORDER BY s.seq",
+                (doc_id,),
+            )
+            d["events"] = rows(
+                con,
+                """SELECT e.rev,e.step,e.action,actor.label actor,p.label principal,e.delegation,e.reason,e.at
+                FROM events e JOIN users actor ON actor.id=e.actor LEFT JOIN users p ON p.id=e.principal
+                WHERE e.doc=? ORDER BY e.id DESC""",
+                (doc_id,),
+            )
         d["versions"] = rows(
             con,
             "SELECT rev,sha256,at,method FROM versions WHERE doc=? ORDER BY rev DESC",
@@ -142,7 +157,13 @@ def detail(user, doc_id):
 def file_data(user, doc_id, stamp=None, final=False, editing=False):
     with database() as con:
         d = flow.get(con, doc_id)
-        flow.access(con, d, user)
+        school = flow.is_school(con, doc_id)
+        if school:
+            school_reads.access(con, d, user)
+            if editing:
+                raise Issue("이 기안서를 다시 신청하려면 새로 서명받아 접수해 주세요.", 403)
+        else:
+            flow.access(con, d, user)
         if stamp is not None:
             flow.check_stamp(d, {"stamp": stamp})
         if final and user["role"] == "student":
@@ -153,10 +174,13 @@ def file_data(user, doc_id, stamp=None, final=False, editing=False):
             d["owner"] != user["id"] or d["status"] not in ("revision", "rejected")
         ):
             raise Issue("본인 문서의 수정 가능 상태를 확인해 주세요.", 403)
-        return (
-            con.execute("SELECT file FROM docs WHERE id=?", (doc_id,)).fetchone()[0],
-            d,
-        )
+        body = con.execute("SELECT file FROM docs WHERE id=?", (doc_id,)).fetchone()[0]
+        if school:
+            lines = rows(con, "SELECT id,page FROM approval_lines WHERE doc=?", (doc_id,))
+            marks = subjects.committed_marks(con, doc_id)
+    if school:
+        body = school_reads.render_marks(body, lines, marks)
+    return body, d
 
 
 def final_file(user, doc_id):
@@ -193,11 +217,26 @@ def final_file(user, doc_id):
         line("DICS  최종 승인 기록", 19)
         line(info["title"], 14)
         line(f'접수번호 {d["code"]}  |  최종 개정 {d["rev"]}')
-        line("최종 스캔 SHA-256 " + info["versions"][0]["sha256"], 8)
+        label = "접수 원본 SHA-256 " if "school" in info else "최종 스캔 SHA-256 "
+        line(label + info["versions"][0]["sha256"], 8)
+        if "school" in info:
+            usage = {
+                "allowed": "사용 가능",
+                "partial": "취소선 제외 사용 가능",
+                "denied": "최종 사용 불가",
+            }
+            for subject in info["school"]["subjects"]:
+                line(f'{subject["name"]} · {usage[subject["use"]]}')
+
         for event in reversed(info["events"]):
             date = datetime.fromtimestamp(event["at"], kst).strftime("%Y-%m-%d %H:%M")
+            context = event.get("subject") or {
+                "manager": "담당 선생님", "principal": "교장 선생님"
+            }.get(event.get("kind"), "")
+            action_label = event.get("label") or LABELS[event["action"]]
             line(
-                f'{date} KST  ·  v{event["rev"]}  ·  {event["step"]}단계  ·  {LABELS[event["action"]]}  ·  {event["actor"]}'
+                f'{context + " · " if context else ""}{date} KST  ·  v{event["rev"]}  ·  '
+                f'{event["step"]}단계  ·  {action_label}  ·  {event["actor"]}'
             )
             if event["delegation"]:
                 line("대리 승인 · 원 담당자 " + event["principal"])

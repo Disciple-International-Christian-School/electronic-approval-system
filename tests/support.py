@@ -33,6 +33,7 @@ class Fixture:
                 ("student", "2601"),
                 ("student", "2602"),
                 ("staff", "teacher"),
+                ("staff", "science"),
                 ("staff", "principal"),
                 ("staff", "deputy"),
             ]:
@@ -61,6 +62,36 @@ class Fixture:
             "steps": [self.users[s]["id"] for s in ("teacher", "principal")],
         }
         admin.save_route(self.users["office"], self.route)
+
+    def school(self, same_teacher=False):
+        from approval import school_roster
+
+        school_roster.configure(
+            {
+                "manager": "deputy",
+                "principal": "principal",
+                "students": {"2601": "2-1", "2602": "2-2"},
+                "classes": {
+                    "2-1": {
+                        "수학": "teacher",
+                        "과학": "teacher" if same_teacher else "science",
+                    },
+                    "2-2": {"수학": "science", "과학": "teacher"},
+                },
+            }
+        )
+
+    def school_pdf(self, activities=None, signature=True, student="2601"):
+        from approval import school_intake
+
+        if activities is None:
+            activities = [
+                ("수학", "Study algebra and graphs"),
+                ("과학", "Review lab activities"),
+            ]
+        return school_intake.fixture_scan(
+            self.users[student], activities, signature=signature
+        )
 
     def close(self):
         self.env.stop()

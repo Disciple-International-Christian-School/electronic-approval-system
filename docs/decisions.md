@@ -1,10 +1,12 @@
 # Decision register · 결정 기록
 
-## Agreed direction · 합의된 방향
+> **Current rules · 현행 기준** — For newly submitted computer-lab forms, use the December 1 agreements below and the [workflow](workflow.md). / 신규 컴퓨터실 기안에는 아래 12월 1일 합의 및 [결재 흐름](workflow.md)을 적용한다.
+
+## 2026-11-26 proposed direction · 초기 운영 방향
 
 The lobby desktop is the student's real-time progress channel. A printed bulletin can become stale between print runs. Display the five agreed statuses and keep revision details off the shared list. Approvers may review remotely. Delay reminders go to the approver responsible for the waiting step. / 학생의 실시간 진행 확인 창구는 로비 데스크톱이다. 인쇄 게시물은 다음 출력 전에 상태가 바뀔 수 있다. 합의한 다섯 상태를 표시하되 수정 상세는 공개 목록에서 숨긴다. 결재자는 원격으로 처리할 수 있고 지연 알림은 대기 중인 단계의 결재자에게 보낸다.
 
-## Questions for the school · 학교와 정할 질문
+## Original questions · 최초 논의 항목
 
 | ID | Decision needed · 결정할 내용 | Options or example · 후보 또는 예시 |
 |---|---|---|
@@ -34,3 +36,14 @@ These are the requested rules and reversible prototype defaults. School sign-off
 | D05 | One reminder after two elapsed hours per step. Queue state, retry and failures are visible. SMTP is implemented. / 단계별 실제 경과 2시간 후 1회 알린다. 전송 대기·재시도·실패를 확인할 수 있으며 이메일로 연결할 수 있다. | Confirm phone delivery channel and school-hour exceptions. / 휴대폰 수신 채널과 수업 외 시간 처리 확정. |
 | D06 | Delegation is off by default. Enabling it permits an administrator to specify the term, reason and school authority; both actors are recorded. / 기본 꺼짐. 활성 시 관리자가 기간·사유·근거를 지정하며 원 담당자와 대리자를 기록한다. | Approve exceptional long-absence policy and authorizing role. / 장기 부재 예외 규정·지정 권한 확정. |
 | D07 | Student starts a one-page scan, previews it and chooses rescan or submit. / 학생이 한 장을 직접 스캔한 뒤 미리보기에서 재스캔 또는 제출을 선택한다. | Verify the lobby OS, WIA driver and device. / 실제 로비 PC 운영체제·WIA 드라이버·스캐너 호환성을 확인한다. |
+
+## 2026-12-01 subject decisions · 과목별 결재 합의
+
+| ID | Current decision · 현행 결정 |
+|---|---|
+| D01 | Show per-subject progress. Publish a teacher’s edits only after they complete that decision. Show confirmed marks on the student's scan. A whole-request rejection marks every subject finally unavailable and preserves earlier approvals in history. / 로비에서 과목별 상태를 확인한다. 선생님이 결재를 완료해야 학생의 원본에 해당 취소선이 표시된다. 전체 거절되면 앞선 승인은 이력에 남고 모든 과목에 최종 사용 불가가 표시된다. |
+| D02 | Student leader signs on paper. Class-specific subject teachers act in parallel, then one fixed coordinator and the principal act in order. All subject decisions must finish. If every subject is rejected the process stops there. Only principal approval authorizes use. / 학생리더 종이 서명 → 학년·반별 과목 선생님 동시 결재 → 고정 담당 선생님 → 교장 선생님 순이다. 모든 과목 결재가 끝나야 다음 단계로 진행한다. 전 과목 거절이면 종료하고 컴퓨터실 사용은 교장 최종 승인 이후에 가능하다. |
+| D03 | Teachers edit the original scan themselves. Each subject has its own decision even if one person teaches both. Each teacher can change their own draft until completion. Confirmed marks stay. The coordinator and principal may strike additional content or reject the whole request. Reasons are optional and visible to the student and subsequent reviewers. Reapplication starts with a new signed form. / 선생님이 스캔 원본을 직접 수정한다. 한 사람이 여러 과목을 맡아도 과목별로 결정한다. 결재 완료 전까지 자신의 초안을 고칠 수 있다. 확정된 취소선은 유지한다. 담당 선생님과 교장 선생님도 일부 취소나 전체 거절이 가능하다. 선택 사유는 학생 및 이후 결재자가 확인하며, 재신청은 서명받은 새 기안서로 시작한다. |
+| D04 | Match the form’s name and number against the roster. Use one filled subject bubble per written activity line and a legible student-leader signature. If the identity does not match or the markings/signature cannot be read, correct the paper and rescan before registration. / 학교 명단으로 이름·학번을 대조한다. 내용 한 줄당 과목 하나를 OMR로 표시하고 학생리더 서명란을 둔다. 이름·학번이 불일치하거나 표시·서명이 불분명하면 종이를 보완해 다시 스캔해야 등록할 수 있다. |
+
+School-specific staff accounts, class assignments and matching against the actual printed form still require operating data. D05 reminder preferences and D06 delegation policy remain as recorded above. / 실제 교직원 계정·학년반별 수업 배정과 인쇄 양식의 판독 확인에는 학교 운영자료가 필요하다. D05 알림 운영값과 D06 대리 결재 정책은 기존 결정 기록을 따른다.

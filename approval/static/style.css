@@ -628,3 +628,45 @@ summary {
 }
 
 .scan-preview img { display: block; width: 100%; height: auto; }
+.formlink {
+  display: inline-block;
+  color: #175749;
+  text-underline-offset: 3px;
+  font-weight: 600;
+  margin-block: 6px;
+}
+.subject-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+}
+.subject-chip {
+  font-size: .9rem;
+  padding: .18rem .55rem;
+  border: 1px solid #cbd9d9;
+  border-radius: 6px;
+  color: #355055;
+  background: #f5f8f7;
+}
+.subject-chip.approved { background: #e9f5ec; color: #1a6048; border-color: #c1dcca; }
+.subject-chip.rejected { background: #fff1f2; color: #913248; border-color: #e5c9cd; }
+.docrow-status { display: grid; justify-items: end; gap: .45rem; }
+.docrow-status .subject-list { justify-content: flex-end; }
+.review-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.review-fields legend { font-weight: 700; padding: 0 0 10px; }
+.range-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.scan-card { min-width: 0; }
+.school-grid .paper canvas { cursor: crosshair; }
+@media (max-width: 760px) {
+  .school-grid { display: flex; flex-direction: column; align-items: stretch; }
+  .school-grid .scan-card { margin-bottom: 0; }
+  .docrow { flex-wrap: wrap; }
+  .docrow-status { justify-items: start; }
+  .docrow-status .subject-list { justify-content: start; }
+}
+.stage-name { display: block; margin-top: .25rem; }
+.mark-list { list-style: none; padding: 0; margin: 0; }
+.mark-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding-block: 4px; }
