@@ -28,3 +28,8 @@ Append milestones in chronological order. Include the date, outcome and verifica
 - Allowed administrators to route verified student submissions during a roster outage. Office intake still requires a roster match. Added HTTP coverage for wrong student numbers, duplicate routing and private office receipts. / 명부 조회가 중단되어도 관리자가 본인 인증 학생의 미분류 건을 결재자에게 배정할 수 있게 했다. 교직원 대리 접수에는 명부 확인을 유지하고 학번 불일치, 중복 배정, 미확인 문서의 비공개 처리를 HTTP로 검증했다.
 
 - 2026-12-01 · Add student lobby scanner capture, private preview, rescan and explicit submission, with a Windows WIA adapter. / Windows WIA 연결 프로그램과 학생의 로비 직접 스캔·비공개 미리보기·재스캔·제출 확정 기능을 추가했다.
+
+## 2026-12-01 · Subject decisions and final use / 과목별 결재와 최종 사용
+
+- Added registration from a signed, subject-marked paper form and routed it to the student's class teachers, fixed coordinator and principal. / 학생리더 서명과 줄별 과목 표시가 있는 양식을 접수하고, 해당 학년·반 과목 선생님들과 지정 담당 선생님, 교장 선생님에게 순서에 맞게 전달하도록 했다.
+- Added per-subject draft and completion, direct strikethroughs on the scan, explicit rejection and per-subject lobby results. Whole-request rejection preserves previous approvals in history and closes reapplication under that receipt. / 과목별 초안·결재 완료, 원본 취소선, 거절 확인과 로비 과목별 표시를 추가했다. 전체 거절 시 이전 승인을 이력에 보존하며 재신청은 새 서명 양식으로 접수한다.
