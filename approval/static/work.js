@@ -51,8 +51,11 @@ async function filePayload(el) {
 }
 export function newScan() {
   const file = fileInput(),
-    nonce = crypto.randomUUID(),
     session = S.user;
+  let nonce;
+  file.addEventListener("change", () => {
+    nonce = crypto.randomUUID();
+  });
   const form = actionForm(
     [
       h(
@@ -64,12 +67,17 @@ export function newScan() {
     ],
     "접수하기",
     async () => {
-      const data = await filePayload(file);
-      if (S.user !== session) return;
-      const d = await api("/api/docs", { ...data, nonce });
-      close();
-      await openDocument(d.id);
-      notify("접수번호 " + d.code);
+      file.disabled = true;
+      try {
+        const data = await filePayload(file);
+        if (S.user !== session) return;
+        const d = await api("/api/docs", { ...data, nonce });
+        close();
+        await openDocument(d.id);
+        notify("접수번호 " + d.code);
+      } finally {
+        file.disabled = false;
+      }
     },
   );
   modal("기안서 접수", form);
