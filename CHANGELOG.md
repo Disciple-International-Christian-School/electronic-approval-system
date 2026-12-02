@@ -42,3 +42,7 @@ Append milestones in chronological order. Include the date, outcome and verifica
 ## 2026-12-02 · Windows backup compatibility / Windows 백업 호환성
 
 - Flush each SQLite snapshot through a writable file handle so Windows can publish verified daily backups. / 저장 권한이 있는 파일 핸들로 SQLite 백업본을 동기화해 Windows에서도 일별 백업을 저장한다.
+
+## 2026-12-02 · CORE connection check / CORE 접속 점검
+
+- Added a server-side readiness check for CORE Auth and the approval lookup that makes no student lookup. / 학생 정보 조회 없이 CORE 인증과 기안서용 단건 조회 연결을 점검하는 명령을 추가했다.
