@@ -87,6 +87,29 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
         await self.post("/api/logout", {})
         self.assertEqual((await self.client.get(path)).status, 401)
 
+    async def test_office_password_change_preserves_existing_request(self):
+        await self.login("2601")
+        result = await self.post("/api/docs", {
+            "nonce": "rotation", "filename": "Computer Lab.pdf",
+            "file": base64.b64encode(self.f.pdf()).decode(),
+        })
+        self.assertEqual(result.status, 201)
+        url = "/api/docs/" + str((await result.json())["id"])
+        new = self.f.secret + "-new"
+        data = {"current": self.f.secret, "new": new, "confirm": new}
+        endpoint = "/api/admin/password"
+        self.assertEqual((await self.post(endpoint, data)).status, 403)
+        await self.login("office")
+        before = await (await self.client.get(url)).json()
+        self.assertEqual((await self.post(endpoint, data | {"current": "wrong"})).status, 403)
+        self.assertEqual((await self.post(endpoint, data | {"confirm": ""})).status, 400)
+        self.assertEqual((await self.post(endpoint, data)).status, 200)
+        self.assertEqual((await self.client.get("/api/admin")).status, 401)
+        login = {"role": "admin", "login": "office", "password": self.f.secret}
+        self.assertEqual((await self.post("/api/login", login)).status, 401)
+        self.assertEqual((await self.post("/api/login", login | {"password": new})).status, 200)
+        self.assertEqual(await (await self.client.get(url)).json(), before)
+
     async def test_polling_does_not_extend_kiosk_session(self):
         await self.login("2601")
         with database(True) as con:
