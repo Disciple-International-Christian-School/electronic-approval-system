@@ -62,3 +62,5 @@ python -m tests.browser_smoke
 ```
 
 The browser suite creates its own temporary DB, accounts and local HTTP endpoint. Set CHROMIUM_BIN for an existing Chromium executable. For the separate Korean raster OCR check, install the Korean model and Noto CJK font and run the OCR test in [the acceptance suite](../tests/test_ocr.py). / 브라우저 검사는 가상 계정·임시 DB·로컬 HTTP 서버를 생성한다. 설치된 Chromium을 지정하려면 CHROMIUM_BIN을 사용한다. 한글 이미지 OCR 검사는 한글 언어팩과 Noto CJK 글꼴을 설치하면 실행된다.
+
+Demo office administrators can change their password under 운영 설정 → office 비밀번호 변경. Sign in again on each device. / 데모 관리자는 운영 설정에서 office 비밀번호를 변경하고 각 기기에서 다시 로그인한다.

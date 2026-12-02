@@ -12,3 +12,5 @@
 ## New session prompt · 새 세션에서 쓸 문장
 
 > Read AGENTS.md and docs/handoff.md on the latest shared branch. Summarize the latest completed milestone and continue with the first open action. / 최신 공유 브랜치의 AGENTS.md와 docs/handoff.md를 읽고, 마지막 완료 지점을 요약한 뒤 첫 미결 작업부터 이어가 줘.
+
+2026-12-02 · Branch `feature/office-password` adds password changes in demo administrator settings. Review the HTTP regression covering existing requests. / 데모 관리자 비밀번호 변경 기능을 추가했다. 기존 기안서 보존을 확인하는 HTTP 회귀 테스트와 함께 검토한다.
