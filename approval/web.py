@@ -230,6 +230,7 @@ async def manage(req):
             record(con, u["id"], "retry", {"id": data.get("id")})
     else:
         func = {
+            "password": admin.change_password,
             "staff": admin.add_staff,
             "routes": admin.save_route,
             "delegates": admin.grant,

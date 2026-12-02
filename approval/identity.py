@@ -101,6 +101,10 @@ def authenticate(role, login, password, ip):
     token = secrets.token_urlsafe(32)
     with database(True) as con:
         uid = remember(con, login, core_id, label) if role == "student" else user["id"]
+        if demo() and role == "admin" and not con.execute(
+            "SELECT 1 FROM users WHERE id=? AND password=?", (uid, user["password"])
+        ).fetchone():
+            raise Issue("비밀번호가 변경되었습니다. 다시 로그인해 주세요.", 401)
         if auth_id:
             bound = con.execute(
                 "UPDATE users SET auth_subject=? WHERE id=? AND (auth_subject IS NULL OR auth_subject=?)",
