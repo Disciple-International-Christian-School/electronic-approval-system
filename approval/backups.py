@@ -33,7 +33,8 @@ def snapshot(destination):
     temp = Path(name)
     try:
         _copy_database(db.path(), temp)
-        with temp.open("rb") as backup_file:
+        # Windows requires a writable handle when flushing the file to disk.
+        with temp.open("r+b") as backup_file:
             os.fsync(backup_file.fileno())
         # Both operations atomically publish an existing file and reject name collisions.
         if os.name == "nt":
