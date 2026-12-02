@@ -47,3 +47,16 @@ These are the requested rules and reversible prototype defaults. School sign-off
 | D04 | Match the form’s name and number against the roster. Use one filled subject bubble per written activity line and a legible student-leader signature. If the identity does not match or the markings/signature cannot be read, correct the paper and rescan before registration. / 학교 명단으로 이름·학번을 대조한다. 내용 한 줄당 과목 하나를 OMR로 표시하고 학생리더 서명란을 둔다. 이름·학번이 불일치하거나 표시·서명이 불분명하면 종이를 보완해 다시 스캔해야 등록할 수 있다. |
 
 School-specific staff accounts, class assignments and matching against the actual printed form still require operating data. D05 reminder preferences and D06 delegation policy remain as recorded above. / 실제 교직원 계정·학년반별 수업 배정과 인쇄 양식의 판독 확인에는 학교 운영자료가 필요하다. D05 알림 운영값과 D06 대리 결재 정책은 기존 결정 기록을 따른다.
+
+## D04 paper form fields · 학교 종이 기안서 항목
+
+On the school’s HWP form, enter the student number and name in the row below the existing supervisor signature field. Mark one subject or activity for each written entry. If two subjects share an activity, write it twice and mark one subject each time. / 학교 한글 양식에서는 기존 감독자(학생리더) 서명란 아래에 학번과 이름을 적는다. 내용 한 줄마다 해당 과목·활동 하나를 표시한다. 한 활동이 두 과목에 해당하면 두 줄로 나누어 각각 표시한다.
+
+| Group · 구분 | Printed choices · 양식 표시 순서 |
+|---|---|
+| Regular · 기본교과목 | 수학, 과학, 역사, 한국사, 중국어 |
+| EC · 비교과 활동 | Capstone Project, 대회준비 |
+| Test · 시험 준비 | 토플, SAT, AP |
+| Other · 신앙·기타 | 신앙, 기타 |
+
+The lobby scanner reads the layout printed by the application. Supporting the school’s HWP layout requires mapping its fields and checking a printed scan. / 현재 로비 스캐너는 앱에서 출력하는 PDF 배치를 판독한다. 학교 한글 양식으로 자동 접수하려면 입력란 위치를 연결하고 실제 인쇄본을 스캔해 확인해야 한다. [Scanner rehearsal · 스캔 시연](operations.md)
