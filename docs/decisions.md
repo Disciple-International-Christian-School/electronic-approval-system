@@ -60,3 +60,15 @@ These decisions supersede earlier entries for the subject-based school form. / �
 | D06 | On a staff change the administrator reassigns the class/subject and its pending tasks. Completed decisions retain their reviewer. / 교사 변경 시 관리자가 학급·과목과 미결재 건을 새 교사에게 배정한다. 기존 확정 건의 결재자는 보존한다. |
 
 See the [current rules · 현행 규칙](current-approval.md) for timing, role access, administrative actions and reporting. / 기한·권한·관리자 처리·통계의 세부 동작은 현행 규칙을 따른다.
+## D04 paper form fields · 학교 종이 기안서 항목
+
+On the school’s HWP form, enter the student number and name in the row below the existing supervisor signature field. Mark one subject or activity for each written entry. If two subjects share an activity, write it twice and mark one subject each time. / 학교 한글 양식에서는 기존 감독자(학생리더) 서명란 아래에 학번과 이름을 적는다. 내용 한 줄마다 해당 과목·활동 하나를 표시한다. 한 활동이 두 과목에 해당하면 두 줄로 나누어 각각 표시한다.
+
+| Group · 구분 | Printed choices · 양식 표시 순서 |
+|---|---|
+| Regular · 기본교과목 | 수학, 과학, 역사, 한국사, 중국어 |
+| EC · 비교과 활동 | Capstone Project, 대회준비 |
+| Test · 시험 준비 | 토플, SAT, AP |
+| Other · 신앙·기타 | 신앙, 기타 |
+
+The lobby scanner reads the layout printed by the application. Supporting the school’s HWP layout requires mapping its fields and checking a printed scan. / 현재 로비 스캐너는 앱에서 출력하는 PDF 배치를 판독한다. 학교 한글 양식으로 자동 접수하려면 입력란 위치를 연결하고 실제 인쇄본을 스캔해 확인해야 한다. [Scanner rehearsal · 스캔 시연](operations.md)

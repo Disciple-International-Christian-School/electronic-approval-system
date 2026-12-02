@@ -46,3 +46,6 @@ Append milestones in chronological order. Include the date, outcome and verifica
 ## 2026-12-02 · CORE connection check / CORE 접속 점검
 
 - Added a server-side readiness check for CORE Auth and the approval lookup that makes no student lookup. / 학생 정보 조회 없이 CORE 인증과 기안서용 단건 조회 연결을 점검하는 명령을 추가했다.
+## 2026-12-01 · School paper form / 학교 종이 기안서
+
+- Recorded the existing supervisor signature field, the student number and name fields, and the 12 printed choices for each activity. / 기존 감독자 서명란, 학번·이름 입력란과 활동별로 표시할 선택 항목 12개를 기록했다.
