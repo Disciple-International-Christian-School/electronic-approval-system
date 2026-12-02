@@ -3,7 +3,6 @@ import getpass
 import json
 import os
 import secrets
-import sqlite3
 import sys
 from uuid import uuid4
 from pathlib import Path
@@ -11,18 +10,21 @@ from pathlib import Path
 from aiohttp import web
 
 from . import admin, identity, school_intake, school_roster
-from .db import Issue, database, hashed, initialize, path, required
+from .db import Issue, database, hashed, initialize, required
 from .web import app
 
 
 def bootstrap(login):
     if not identity.demo():
-        if "@" not in login or login.lower().endswith("@sp.dics.kr"):
-            raise Issue("학교 교직원 이메일을 입력해 주세요.")
+        login = login.strip().lower()
+        if not admin.personal_gmail(login):
+            raise Issue("관리자의 개인 Gmail 주소를 입력해 주세요.")
         with database(True) as con:
+            if con.execute("SELECT 1 FROM users WHERE role='admin' AND lower(email)=?", (login,)).fetchone():
+                raise Issue("이미 등록된 관리자입니다.", 409)
             con.execute(
                 "INSERT INTO users(role,login,label,email) VALUES('admin',?,?,?)",
-                (login.lower(), login, login.lower()),
+                (login, "관리자", login),
             )
         return
     password = getpass.getpass("관리자 비밀번호 (12자 이상): ")
@@ -103,21 +105,9 @@ def demo_seed():
 
 
 def backup(dest):
-    target = Path(dest)
-    # Exclusive creation prevents replacement of an existing backup or live DB.
-    fd = os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    os.close(fd)
-    try:
-        with sqlite3.connect(path()) as src, sqlite3.connect(target) as out:
-            src.backup(out)
-            if (
-                out.execute("PRAGMA integrity_check").fetchone()[0] != "ok"
-                or out.execute("PRAGMA foreign_key_check").fetchone()
-            ):
-                raise RuntimeError("백업 무결성 확인 실패")
-    except BaseException:
-        target.unlink(missing_ok=True)
-        raise
+    from .backups import snapshot
+
+    snapshot(dest)
     print("백업 무결성 확인 완료")
 
 

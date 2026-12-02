@@ -76,8 +76,9 @@ def roster(number):
     data = post(
         "/rest/v1/rpc/approval_lookup_student", {"p_student_no": number}, service=True
     )
-    return (
-        (uid(data["core_student_id"]), str(data.get("name") or ""))
-        if isinstance(data, dict) and data.get("student_no") == number
-        else None
-    )
+    if not isinstance(data, dict) or data.get("student_no") != number:
+        return None
+    room = data.get("class_label")
+    if not isinstance(room, str) or not room.strip():
+        raise Issue("DICS-Core의 현 학기 학년·반을 확인할 수 없습니다.", 503)
+    return uid(data.get("core_student_id")), str(data.get("name") or ""), room, data.get("grade"), data.get("section")
