@@ -9,7 +9,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from . import admin, identity, school_intake, school_roster
+from . import admin, core, identity, school_intake, school_roster
 from .db import Issue, database, hashed, initialize, required
 from .web import app
 
@@ -119,6 +119,7 @@ def main():
     serve.add_argument("--host", default="127.0.0.1")
     subs.add_parser("init")
     subs.add_parser("demo")
+    subs.add_parser("check-core", help="Check the CORE interfaces without student data")
     add = subs.add_parser("admin")
     add.add_argument("login")
     back = subs.add_parser("backup")
@@ -130,6 +131,10 @@ def main():
         form.add_argument("destination")
         form.add_argument("--student", required=(command == "sample-scan"))
     opt = parser.parse_args()
+    if opt.cmd == "check-core":
+        core.check()
+        print("DICS-CORE 인증 서버 접근 및 단건 조회 호출 확인. 실제 학생 로그인은 별도 검증이 필요합니다.")
+        return
     initialize()
     if opt.cmd == "serve":
         if opt.host not in ("127.0.0.1", "localhost", "::1") and (
