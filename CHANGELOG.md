@@ -38,3 +38,7 @@ Append milestones in chronological order. Include the date, outcome and verifica
 
 - Applied verified scan intake, protected originals, administrator correction, reapproval and teacher reassignment. Principal approval starts the seven-day permission period. / 원본 보존·검증 대기·관리자 보정·재결재·교사 변경을 반영하고 교장 최종 승인부터 7일의 유효기간을 적용했다.
 - Added Google staff login, school notifications and phone push, role-specific history, administrator reports and daily verified backups. / 교직원 Google 로그인, 시스템·휴대폰 알림, 역할별 이력, 관리자 통계와 일별 자동 백업을 추가했다. [Current school rules · 현행 규칙](docs/current-approval.md)
+
+## 2026-12-02 · Windows backup compatibility / Windows 백업 호환성
+
+- Flush each SQLite snapshot through a writable file handle so Windows can publish verified daily backups. / 저장 권한이 있는 파일 핸들로 SQLite 백업본을 동기화해 Windows에서도 일별 백업을 저장한다.
