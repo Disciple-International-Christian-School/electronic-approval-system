@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import stat
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
@@ -51,6 +52,18 @@ class DailyBackup(TestCase):
             self.assertEqual(restored.execute("PRAGMA foreign_key_check").fetchall(), [])
         if os.name != "nt":
             self.assertEqual(first.stat().st_mode & 0o077, 0)
+
+    def test_snapshot_sync_uses_a_writable_file_handle(self):
+        original_fsync = os.fsync
+
+        def require_writable_handle(descriptor):
+            if stat.S_ISREG(os.fstat(descriptor).st_mode):
+                os.write(descriptor, b"")
+            original_fsync(descriptor)
+
+        with patch.object(backups.os, "fsync", side_effect=require_writable_handle):
+            snapshot = backups.daily(0)
+        self.assertTrue(snapshot.is_file())
 
     def test_failed_snapshot_is_retryable_and_never_published(self):
         with patch.object(backups, "_copy_database", side_effect=RuntimeError("copy failed")):
