@@ -11,31 +11,6 @@ def ensure(user):
         raise Issue("관리자 권한이 필요합니다.", 403)
 
 
-def can_change_password(user):
-    return identity.demo() and user["role"] == "admin" and user["login"] == "office"
-
-
-def change_password(user, data):
-    if not can_change_password(user):
-        raise Issue("데모 office 관리자만 변경할 수 있습니다.", 403)
-    current = required(data.get("current"), "현재 비밀번호", 256)
-    new = required(data.get("new"), "새 비밀번호", 256)
-    if len(new) < 12 or new != data.get("confirm") or new != data["new"]:
-        raise Issue("새 비밀번호는 앞뒤 공백 없이 12~256자로 입력하고 재입력 값을 확인해 주세요.")
-    if current == new:
-        raise Issue("기존과 다른 비밀번호를 입력해 주세요.")
-    with database(True) as con:
-        stored = con.execute(
-            "SELECT password FROM users WHERE id=? AND role='admin' AND login='office'",
-            (user["id"],),
-        ).fetchone()
-        if not stored or not identity.check_secret(current, stored[0]):
-            raise Issue("현재 비밀번호를 확인해 주세요.", 403)
-        con.execute("UPDATE users SET password=? WHERE id=?", (hashed(new), user["id"]))
-        con.execute("DELETE FROM sessions WHERE uid=?", (user["id"],))
-        record(con, user["id"], "change_password", {})
-
-
 def staff(con, uid):
     if not con.execute(
         "SELECT 1 FROM users WHERE role='staff' AND id=?", (uid,)
@@ -182,7 +157,6 @@ def overview(user):
             ]
         return {
             "demo": identity.demo(),
-            "can_change_password": can_change_password(user),
             "staff": rows(
                 con,
                 "SELECT id,login,label,email FROM users WHERE role='staff' ORDER BY id",
