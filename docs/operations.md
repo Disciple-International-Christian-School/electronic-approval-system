@@ -56,6 +56,16 @@ Run one persistent application instance behind an HTTPS reverse proxy, with a lo
 
 In school mode leave DICS_DEMO unset. Run `python -m approval admin YOUR_ACCOUNT@gmail.com` with the authorized administrator’s personal Gmail address, then register active staff accounts under 운영 설정. The production flow uses Google for staff, CORE for students, and local roles for authorization. Previous SMTP and delegation settings apply only to older sequential filings. For a staff change on a school form the administrator updates the class/subject assignment. / 운영 모드에서는 DICS_DEMO를 해제한다. 위 명령의 예시 주소를 학교에서 승인한 관리자의 개인 Gmail로 바꾸어 등록한 뒤 운영 설정에서 교직원 계정을 등록한다. 교직원은 Google, 학생은 CORE로 인증하고 앱이 역할별 권한을 확인한다. 이전 SMTP·대리 결재 설정은 종전 순차 결재용이다. 학교 양식 담당자가 바뀌면 관리자가 학급·과목 배정을 변경한다.
 
+### Verify CORE access · CORE 접속 점검
+
+Once the school has provisioned the app's CORE lookup function in its owning repository and configured the three CORE values in the approval server's environment, run the read-only check below. It checks the Auth health endpoint with the publishable key and calls the lookup with a null student number using the server key. It reports each failure without printing keys, student information or PINs. The check does not create a local database. / 학교 CORE 담당자가 관리 저장소를 통해 기안서용 단건 조회 함수를 준비하고 기안서 서버 환경에 CORE 설정 세 개를 지정한 뒤 아래 명령을 실행한다. 공개 키로 인증 서버의 상태를 확인하고 서버 키로 학번을 비워 단건 조회를 확인한다. 키·학생 정보·PIN을 출력하거나 로컬 DB를 만들지 않는다.
+
+```sh
+python -m approval check-core
+```
+
+After both checks pass, use a school-authorized test account on the approval site to verify student login and the current class shown on the student's form. Configure teacher assignments against that class label before submitting a signed test form. Use a separate approval database for the live connection. / 두 점검을 통과하면 학교가 승인한 테스트 계정으로 기안서 사이트에 로그인해 출력 양식에 표시되는 현 학기 학급을 확인한다. 해당 학급명으로 과목 담당자를 설정한 뒤 서명한 시험 양식을 접수한다. 실제 CORE 연결에는 데모와 별도의 기안서 DB를 사용한다.
+
 Configure class labels matching CORE and the corresponding subject teachers before printing. The example below uses demo logins and student mappings. For school operation replace staff logins with registered Gmail addresses. Production reads each student’s class from CORE. / 양식 출력 전 CORE와 일치하는 학급명과 과목별 교사를 설정한다. 아래는 시연용 교직원 ID와 학생별 학급 예시다. 학교 운영 시에는 등록한 교사의 Gmail 주소를 넣고 학생의 현 학기 학급은 CORE에서 확인한다.
 
 ```json
