@@ -27,4 +27,31 @@ Append milestones in chronological order. Include the date, outcome and verifica
 - Kept the receipt tied to the first scan and title across retries and revisions. Verified a lost response and a changed file through the student upload screen. / 접수 재시도를 첫 스캔과 제목에 연결했다. 학생 접수 화면에서 응답 유실 후 같은 파일 재시도와 다른 파일 선택을 검증했다.
 - Allowed administrators to route verified student submissions during a roster outage. Office intake still requires a roster match. Added HTTP coverage for wrong student numbers, duplicate routing and private office receipts. / 명부 조회가 중단되어도 관리자가 본인 인증 학생의 미분류 건을 결재자에게 배정할 수 있게 했다. 교직원 대리 접수에는 명부 확인을 유지하고 학번 불일치, 중복 배정, 미확인 문서의 비공개 처리를 HTTP로 검증했다.
 
-2026-12-02 · Staff and administrators can change their own password in their portal. School-mode changes update the linked CORE account. / 승인자와 관리자는 로그인 후 내 비밀번호 변경을 사용한다. 학교 모드에서는 연결된 CORE 계정의 비밀번호가 변경된다.
+- 2026-12-01 · Add student lobby scanner capture, private preview, rescan and explicit submission, with a Windows WIA adapter. / Windows WIA 연결 프로그램과 학생의 로비 직접 스캔·비공개 미리보기·재스캔·제출 확정 기능을 추가했다.
+
+## 2026-12-01 · Subject decisions and final use / 과목별 결재와 최종 사용
+
+- Added registration from a signed, subject-marked paper form and routed it to the student's class teachers, fixed coordinator and principal. / 학생리더 서명과 줄별 과목 표시가 있는 양식을 접수하고, 해당 학년·반 과목 선생님들과 지정 담당 선생님, 교장 선생님에게 순서에 맞게 전달하도록 했다.
+- Added per-subject draft and completion, direct strikethroughs on the scan, explicit rejection and per-subject lobby results. Whole-request rejection preserves previous approvals in history and closes reapplication under that receipt. / 과목별 초안·결재 완료, 원본 취소선, 거절 확인과 로비 과목별 표시를 추가했다. 전체 거절 시 이전 승인을 이력에 보존하며 재신청은 새 서명 양식으로 접수한다.
+
+## 2026-12-02 · School filing operations / 학교 기안서 운영
+
+- Applied verified scan intake, protected originals, administrator correction, reapproval and teacher reassignment. Principal approval starts the seven-day permission period. / 원본 보존·검증 대기·관리자 보정·재결재·교사 변경을 반영하고 교장 최종 승인부터 7일의 유효기간을 적용했다.
+- Added Google staff login, school notifications and phone push, role-specific history, administrator reports and daily verified backups. / 교직원 Google 로그인, 시스템·휴대폰 알림, 역할별 이력, 관리자 통계와 일별 자동 백업을 추가했다. [Current school rules · 현행 규칙](docs/current-approval.md)
+
+## 2026-12-02 · Windows backup compatibility / Windows 백업 호환성
+
+- Flush each SQLite snapshot through a writable file handle so Windows can publish verified daily backups. / 저장 권한이 있는 파일 핸들로 SQLite 백업본을 동기화해 Windows에서도 일별 백업을 저장한다.
+
+## 2026-12-02 · CORE connection check / CORE 접속 점검
+
+- Added a server-side readiness check for CORE Auth and the approval lookup that makes no student lookup. / 학생 정보 조회 없이 CORE 인증과 기안서용 단건 조회 연결을 점검하는 명령을 추가했다.
+## 2026-12-01 · School paper form / 학교 종이 기안서
+
+- Recorded the existing supervisor signature field, the student number and name fields, and the 12 printed choices for each activity. / 기존 감독자 서명란, 학번·이름 입력란과 활동별로 표시할 선택 항목 12개를 기록했다.
+
+## 2026-12-09 · School workflow integration · 학교 결재 통합
+
+- Combined the signed-scan workflow from PR #4 and the demo staff password controls from PR #5 for review against `main`. Google handles school staff credentials. / 기본 브랜치에서 함께 검토할 수 있도록 PR #4의 서명 스캔 결재와 PR #5의 데모 교직원 비밀번호 변경을 통합했다. 학교 교직원 계정 인증은 Google에서 관리한다.
+
+- Subject teachers now approve or reject one subject at a time. Their scan view is read-only, and pending drafts from earlier versions cannot become final marks. Students may file a new signed request for a rejected subject. / 과목 결재는 과목별 승인·거절로 확정했다. 과목 선생님은 원본을 열람하며 종전 미확정 초안은 새 결재에 반영되지 않는다. 학생은 거절된 과목을 새로 작성해 서명받은 기안서로 다시 신청할 수 있다.

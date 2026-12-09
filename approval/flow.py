@@ -61,6 +61,17 @@ def delegation(con, uid, deputy, t):
     ).fetchone()
 
 
+def is_school(con, doc_id):
+    return bool(con.execute(
+        "SELECT 1 FROM approval_tasks WHERE doc=? LIMIT 1", (doc_id,)
+    ).fetchone())
+
+
+def legacy_only(con, doc_id):
+    if is_school(con, doc_id):
+        raise Issue("과목별 결재 화면에서 처리해 주세요.", 403)
+
+
 def actor_for(con, doc, user):
     if doc["status"] != "pending" or user["role"] != "staff":
         return None
@@ -171,7 +182,7 @@ def submit(user, nonce, scan_result):
             )
         else:
             match = bool(known and labels and set(labels) == {norm(known[1])})
-            owner = identity.remember(con, numbers[0], *known) if match else None
+            owner = identity.remember(con, numbers[0], *known[:2]) if match else None
         candidates = route_matches(con, name, extracted)
         issues = []
         if not match:
@@ -213,6 +224,7 @@ def submit(user, nonce, scan_result):
 
 
 def awaiting_classification(con, doc_id, data):
+    legacy_only(con, doc_id)
     d = get(con, doc_id)
     check_stamp(d, data)
     if d["status"] != "submitted":
@@ -243,7 +255,7 @@ def manual(user, doc_id, data):
         raise Issue("DICS-Core에서 확인된 학번을 입력해 주세요.")
     with database(True) as con:
         d = awaiting_classification(con, doc_id, data)
-        owner = identity.remember(con, number, *profile)
+        owner = identity.remember(con, number, *profile[:2])
         if d["owner"] and d["owner"] != owner:
             raise Issue("기존 학생과 다른 학번입니다. 본인 문서로 다시 접수해 주세요.")
         assign(con, doc_id, data.get("route"), owner, user["id"])
@@ -257,6 +269,7 @@ def decide(user, doc_id, data):
         required(data.get("reason"), "처리 사유", 2000) if action != "approve" else ""
     )
     with database(True) as con:
+        legacy_only(con, doc_id)
         d = get(con, doc_id)
         access(con, d, user)
         check_stamp(d, data)
@@ -289,6 +302,7 @@ def decide(user, doc_id, data):
 
 def revised(user, doc_id, data, body, method):
     with database(True) as con:
+        legacy_only(con, doc_id)
         d = get(con, doc_id)
         access(con, d, user)
         check_stamp(d, data)

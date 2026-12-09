@@ -74,11 +74,10 @@ def authenticate(role, login, password, ip):
     rate(ip, role, login)
     with database() as con:
         user = con.execute(
-            "SELECT * FROM users WHERE login=? AND role=?", (login, role)
+            "SELECT * FROM users WHERE login=? AND role=? AND active=1", (login, role)
         ).fetchone()
     label = None
     core_id = None
-    auth_id = None
     if demo():
         valid = check_secret(
             password, (user and user["password"]) or DUMMY_HASH
@@ -92,30 +91,20 @@ def authenticate(role, login, password, ip):
         core_id, label = core.student(number, password)
         valid = True
     else:
-        if not user or login.lower().endswith("@sp.dics.kr"):
-            raise Issue("교직원 계정과 권한을 확인해 주세요.", 401)
-        _, auth_id = core.sign_in(user["email"], password)
-        valid = user["auth_subject"] in (None, auth_id)
+        raise Issue("교직원과 관리자는 Google로 로그인해 주세요.", 401)
     if not valid:
         raise Issue("계정 또는 인증 정보가 일치하지 않습니다.", 401)
     token = secrets.token_urlsafe(32)
     with database(True) as con:
         uid = remember(con, login, core_id, label) if role == "student" else user["id"]
         if demo() and role in ("admin", "staff") and not con.execute(
-            "SELECT 1 FROM users WHERE id=? AND password=?", (uid, user["password"])
+            "SELECT 1 FROM users WHERE id=? AND active=1 AND password=?", (uid, user["password"])
         ).fetchone():
             raise Issue("비밀번호가 변경되었습니다. 다시 로그인해 주세요.", 401)
-        if auth_id:
-            bound = con.execute(
-                "UPDATE users SET auth_subject=? WHERE id=? AND (auth_subject IS NULL OR auth_subject=?)",
-                (auth_id, uid, auth_id),
-            ).rowcount
-            if not bound:
-                raise Issue("인증 계정 연결이 변경되었습니다.", 403)
         t = now()
         con.execute(
             "DELETE FROM sessions WHERE expires<=? OR (uid IN (SELECT id FROM users WHERE role='student') AND touched<=?)",
-            (t, t - 120),
+            (t, t - 30),
         )
         con.execute(
             "INSERT INTO sessions VALUES(?,?,?,?)",
@@ -134,13 +123,13 @@ def session(token, touch=False):
     with database(touch) as con:
         entry = con.execute(
             """SELECT u.id,u.login,u.role,u.label,u.core_student_id,s.touched,s.expires FROM sessions s
-             JOIN users u ON u.id=s.uid WHERE s.token=?""",
+             JOIN users u ON u.id=s.uid WHERE s.token=? AND u.active=1""",
             (digest(token),),
         ).fetchone()
         if (
             not entry
             or entry["expires"] <= now()
-            or (entry["role"] == "student" and entry["touched"] + 120 <= now())
+            or (entry["role"] == "student" and entry["touched"] + 30 <= now())
         ):
             raise Issue("로그인이 만료되었습니다.", 401)
         if touch:
@@ -153,6 +142,8 @@ def session(token, touch=False):
 def change_password(user, data):
     if user["role"] not in ("admin", "staff"):
         raise Issue("교직원 계정에서만 변경할 수 있습니다.", 403)
+    if not demo():
+        raise Issue("학교 교직원은 Google 계정에서 비밀번호를 관리해 주세요.", 403)
     current = required(data.get("current"), "현재 비밀번호", 256)
     new = required(data.get("new"), "새 비밀번호", 256)
     if len(new) < 12 or new != data.get("confirm") or new != data["new"]:
@@ -161,19 +152,11 @@ def change_password(user, data):
         raise Issue("기존과 다른 비밀번호를 입력해 주세요.")
     with database(True) as con:
         account = con.execute(
-            "SELECT password, email, auth_subject FROM users WHERE id=? AND role=?",
+            "SELECT password FROM users WHERE id=? AND role=? AND active=1",
             (user["id"], user["role"]),
         ).fetchone()
-        if not account:
-            raise Issue("계정을 확인해 주세요.", 403)
-        if demo():
-            if not check_secret(current, account["password"]):
-                raise Issue("현재 비밀번호를 확인해 주세요.", 403)
-            con.execute("UPDATE users SET password=? WHERE id=?", (hashed(new), user["id"]))
-        else:
-            token, subject = core.sign_in(account["email"], current)
-            if subject != account["auth_subject"]:
-                raise Issue("학교 계정 연결을 확인해 주세요.", 403)
-            core.post("/auth/v1/user", {"password": new, "current_password": current}, token, method="PUT")
+        if not account or not account["password"] or not check_secret(current, account["password"]):
+            raise Issue("현재 비밀번호를 확인해 주세요.", 403)
+        con.execute("UPDATE users SET password=? WHERE id=?", (hashed(new), user["id"]))
         con.execute("DELETE FROM sessions WHERE uid=?", (user["id"],))
         record(con, user["id"], "change_password", {})

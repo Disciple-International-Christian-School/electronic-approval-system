@@ -1,6 +1,7 @@
 import asyncio
 import contextlib
 import multiprocessing
+from functools import partial
 from concurrent.futures import ProcessPoolExecutor
 import json
 import logging
@@ -10,7 +11,7 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from . import admin, flow, identity, notifications, queries, scans
+from . import admin, flow, identity, notifications, queries, scans, school_intake, subjects
 from .db import Issue, database, initialize, record
 
 STATIC = Path(__file__).with_name("static")
@@ -48,7 +49,7 @@ async def boundary(req, handler):
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "DENY",
             "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-            "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; connect-src 'self'",
+            "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' http://127.0.0.1:17653",
         }
     )
     return response
@@ -154,6 +155,7 @@ async def docs(req):
                 req.query.get("q", "")[:160],
                 req.query.get("status", ""),
                 page_number(req),
+                dict(req.query),
             )
         )
     if u["role"] not in ("admin", "student"):
@@ -161,10 +163,30 @@ async def docs(req):
     async with req.app[LOCK]:
         data = await payload(req)
         raw = scans.upload(data)
-        result = await pdf_job(req, scans.scan, raw, data.get("filename"))
-        u = user(req)
-        d = await asyncio.to_thread(flow.submit, u, data.get("nonce"), result)
+        d = await pdf_job(
+            req, partial(school_intake.submit, allow_queue=True, manual_review=data.get("review") is True), u, data.get("nonce"), raw, data.get("filename"),
+            req.cookies.get("dics_session"),
+        )
+    if d.get("verification"):
+        return web.json_response(d, status=202)
     return web.json_response({"id": d["id"], "code": d["code"]}, status=201)
+
+
+async def school_form(req):
+    u = user(req)
+    if u["role"] not in ("admin", "student"):
+        raise Issue("학생 또는 접수 담당자만 양식을 받을 수 있습니다.", 403)
+    body = await pdf_job(req, school_intake.template, u)
+    return web.Response(
+        body=body,
+        content_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="DICS-school-form.pdf"'},
+    )
+
+
+def document_page(u, doc_id, stamp, page):
+    body, _ = queries.file_data(u, doc_id, stamp)
+    return scans.page_image(body, page)
 
 
 async def document(req):
@@ -186,8 +208,7 @@ async def document(req):
                 stamp = int(req.query.get("v", "0"))
             except ValueError:
                 raise Issue("개정 번호를 확인해 주세요.")
-            body, _ = queries.file_data(u, doc_id, stamp)
-            image = await pdf_job(req, scans.page_image, body, page_number(req))
+            image = await pdf_job(req, document_page, u, doc_id, stamp, page_number(req))
             return web.Response(body=image, content_type="image/png")
     if req.method == "POST":
         if action == "revision":
@@ -210,7 +231,13 @@ async def document(req):
                     method = "replacement"
                 flow.revised(user(req), doc_id, data, body, method)
         elif action == "decision":
-            flow.decide(u, doc_id, await payload(req))
+            data = await payload(req)
+            with database() as con:
+                school = flow.is_school(con, doc_id)
+            if school:
+                result = await asyncio.to_thread(subjects.act, u, doc_id, data)
+                return web.json_response(result)
+            flow.decide(u, doc_id, data)
         elif action == "route":
             await asyncio.to_thread(flow.manual, u, doc_id, await payload(req))
         else:
@@ -248,22 +275,25 @@ async def manage(req):
 
 
 async def static(req):
-    filename = req.match_info.get("file", "index.html")
-    if filename not in ("index.html", "ui.js", "work.js", "style.css", "mark.svg"):
+    filename = req.match_info.get("file") or ("index.html" if req.path == "/" else req.path.lstrip("/"))
+    if filename not in ("index.html", "ui.js", "work.js", "subject-work.js", "style.css", "mark.svg", "push.js", "reports.js", "admin-work.js",
+                        "manifest.webmanifest", "sw.js", "pwa-192.png", "pwa-512.png"):
         raise web.HTTPNotFound()
     return web.FileResponse(STATIC / filename)
 
 
 async def worker_context(app):
-    async def run():
+    from . import backups
+
+    async def run(task):
         while True:
             try:
-                await asyncio.to_thread(notifications.tick)
+                await asyncio.to_thread(task)
             except Exception:
-                LOG.exception("notification worker failed")
+                LOG.exception("Worker failed: %s", task.__name__)
             await asyncio.sleep(30)
 
-    job = asyncio.create_task(run())
+    job = asyncio.gather(*(run(task) for task in (notifications.tick, school_intake.retry_due, backups.daily)))
     yield
     job.cancel()
     with contextlib.suppress(asyncio.CancelledError):
@@ -294,8 +324,11 @@ def app(origin=None, worker=True):
     application[LOCK] = asyncio.Semaphore(2)
     routes = [
         web.get("/", static),
+        web.get("/sw.js", static),
+        web.get("/manifest.webmanifest", static),
         web.get("/assets/{file}", static),
         web.get("/api/board", public),
+        web.get("/api/school/form.pdf", school_form),
         web.post("/api/login", auth),
         web.post("/api/logout", logout),
         web.post("/api/account/password", change_password),
@@ -309,6 +342,8 @@ def app(origin=None, worker=True):
         web.get("/api/admin", manage),
         web.post("/api/admin/{op}", manage),
     ]
+    from . import school_web
+    school_web.register(application)
     application.add_routes(routes)
     application.cleanup_ctx.append(pool_context)
     if worker:

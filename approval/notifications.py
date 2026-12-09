@@ -5,11 +5,13 @@ import ssl
 from email.message import EmailMessage
 from urllib.parse import urlsplit
 
+from . import notices
 from .db import database, now
 from .flow import delegation, queue
 
 
 def schedule(t):
+    notices.schedule(t)
     with database(True) as con:
         assignments = con.execute(
             """SELECT d.id,d.since,s.uid FROM docs d JOIN steps s ON s.doc=d.id AND s.seq=d.step
@@ -36,20 +38,21 @@ def claim(t):
         while True:
             job = con.execute(
                 """SELECT o.*,u.email,d.code,d.rev current_rev,d.step current_step,d.status,s.uid principal
-                FROM outbox o JOIN docs d ON d.id=o.doc JOIN users u ON u.id=o.uid JOIN steps s ON s.doc=d.id AND s.seq=o.step
-                WHERE o.state IN ('queued','sending') AND o.due<=? ORDER BY o.due,o.id LIMIT 1""",
+                FROM outbox o JOIN docs d ON d.id=o.doc JOIN users u ON u.id=o.uid
+                LEFT JOIN steps s ON s.doc=d.id AND s.seq=o.step
+                LEFT JOIN approval_tasks task ON task.doc=o.doc AND task.id=o.step
+                WHERE task.id IS NULL AND o.state IN ('queued','sending') AND o.due<=? ORDER BY o.due,o.id LIMIT 1""",
                 (t,),
             ).fetchone()
             if not job:
                 return None
+            assigned = job["step"] == job["current_step"] and (
+                job["uid"] == job["principal"] or delegation(con, job["principal"], job["uid"], t)
+            )
             valid = (
-                job["status"] == "pending"
+                assigned
+                and job["status"] == "pending"
                 and job["rev"] == job["current_rev"]
-                and job["step"] == job["current_step"]
-                and (
-                    job["uid"] == job["principal"]
-                    or delegation(con, job["principal"], job["uid"], t)
-                )
             )
             if not valid:
                 con.execute(
@@ -95,6 +98,7 @@ def deliver(job):
 
 def tick(send=deliver, clock=now):
     schedule(clock())
+    notices.flush(clock)
     for _ in range(40):
         job = claim(clock())
         if not job:

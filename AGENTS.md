@@ -14,6 +14,7 @@ This repository belongs to the electronic-approval-system project. Keep the team
 - Update the affected specification and decision register when behavior or a school agreement changes. Append a dated entry to [CHANGELOG](CHANGELOG.md) for each meaningful milestone. Preserve previous entries. / 동작이나 학교 합의가 바뀌면 관련 명세와 결정 기록을 고친다. 의미 있는 변경마다 날짜와 함께 CHANGELOG 끝에 추가하고 이전 기록을 보존한다.
 - Refresh [handoff](docs/handoff.md) with the current branch or PR, completed work, what was actually checked, open decisions and the next concrete action. Record interrupted work on a shared branch and point to its commit or PR when possible. / 인수인계에 현재 브랜치나 PR, 완료 범위, 실제 검증, 열린 결정, 다음 행동을 갱신한다. 중단한 작업은 가능하면 공유 브랜치에 남기고 커밋이나 PR을 연결한다.
 - Keep related changes together. Separate independently reviewable milestones into separate commits. Verify the published branch before reporting handoff complete. / 연관 변경을 묶고 독립적으로 검토할 수 있는 작업은 커밋으로 나눈다. 인수인계 완료를 알리기 전에 원격 브랜치에 반영됐는지 확인한다.
+- Open a pull request whenever you publish changes. If the branch already has an open pull request for that work, update it. / 변경 사항을 게시할 때마다 PR을 연다. 해당 브랜치에 같은 작업의 PR이 이미 열려 있으면 그 PR을 갱신한다.
 
 ## Documentation checks · 문서 검증
 
