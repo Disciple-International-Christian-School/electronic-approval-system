@@ -107,13 +107,13 @@ async def run():
                 await page.get_by_label("PIN", exact=True).fill(f.pin)
                 await button("로그인").click()
 
-            async def staff(id, admin=False):
+            async def staff(id, admin=False, password=None):
                 await button("교직원 로그인").click()
                 await page.get_by_label("접속 권한").select_option(
                     "admin" if admin else "staff"
                 )
                 await page.get_by_label("교직원 ID 또는 이메일").fill(id)
-                await page.get_by_label("비밀번호", exact=True).fill(f.secret)
+                await page.get_by_label("비밀번호", exact=True).fill(password or f.secret)
                 await button("로그인").click()
 
             async def logout():
@@ -136,6 +136,7 @@ async def run():
             ).to_be_visible()
             await logout()
             await staff("science")
+            await expect(button("내 비밀번호 변경")).to_be_visible()
             await page.locator(".docrow").click()
             await page.get_by_label("사유", exact=False).fill("실험 장비 점검")
             await button("과목 전체 거절").click()
@@ -291,6 +292,18 @@ async def run():
             await button("기안서 제출").click()
             await check_scanner(page, button, f, kiosk=True)
             await expect(button("교직원 로그인")).to_be_visible()
+            await staff("office", admin=True)
+            await expect(button("내 비밀번호 변경")).to_be_visible()
+            await button("운영 설정").click()
+            await button("내 비밀번호 변경").click()
+            new_password = f.secret + "-updated"
+            await page.get_by_label("현재 비밀번호").fill(f.secret)
+            await page.get_by_label("새 비밀번호 (12자 이상)").fill(new_password)
+            await page.get_by_label("새 비밀번호 확인").fill(new_password)
+            await button("비밀번호 변경").click()
+            await expect(button("교직원 로그인")).to_be_visible()
+            await staff("office", admin=True, password=new_password)
+            await expect(button("운영 설정")).to_be_visible()
             assert not errors, errors
             await browser.close()
         print(

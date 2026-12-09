@@ -14,6 +14,8 @@ python -m approval demo
 python -m approval serve
 ```
 
+In demo mode, sign in as `office` and select **내 비밀번호 변경** on the dashboard or under **운영 설정**. A demo approver has the same control in their inbox. Enter the current password, then the new password twice (12–256 characters). This signs the account out on all devices and preserves its filings and decisions. At school, staff use their registered Google account and students use their CORE PIN. / 데모에서는 `office`로 로그인해 첫 화면 또는 **운영 설정 → 내 비밀번호 변경**을 연다. 데모 결재자는 결재함에서 같은 버튼을 사용한다. 현재 비밀번호를 입력하고 새 비밀번호(12~256자)를 두 번 입력하면 모든 기기에서 해당 계정이 로그아웃된다. 기존 기안서와 이력은 보존된다. 학교에서는 교직원이 등록된 Google 계정으로, 학생이 CORE PIN으로 로그인한다.
+
 For a first rehearsal in Windows PowerShell, run the following in the extracted project folder. The sample PDF exercises the full route for the fictional student. The demo command prints initial credentials once. On later runs, set the same environment variables and start the server. / Windows PowerShell에서는 압축을 푼 프로젝트 폴더에서 아래 명령으로 첫 시연을 시작한다. 처음 표시되는 가상 계정 비밀번호로 로그인하고 생성된 예시 PDF를 제출한다. 다음 실행부터는 동일한 환경 변수를 설정하고 서버만 시작한다.
 
 ```powershell

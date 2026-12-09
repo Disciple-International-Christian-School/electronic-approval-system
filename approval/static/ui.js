@@ -1,4 +1,4 @@
-import { openDocument, newScan, settings } from "./work.js";
+import { openDocument, newScan, settings, passwordForm } from "./work.js";
 
 import { noticeButton, openNotice } from "./push.js";
 import { reportButton } from "./reports.js";
@@ -483,7 +483,10 @@ export async function portal() {
     count = h("small", {});
   const controls = h("div", { class: "actions" });
   if (role !== "staff") controls.append(btn("기안서 접수", newScan, "btn"));
-  if (role !== "student") controls.append(noticeButton(S.user));
+  if (role !== "student") {
+    controls.append(noticeButton(S.user));
+    if (S.config.demo) controls.append(btn("내 비밀번호 변경", passwordForm));
+  }
   if (role === "admin") controls.append(reportButton(), btn("운영 설정", settings));
   const title = {
     student: "내 기안서",

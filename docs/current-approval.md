@@ -10,6 +10,10 @@ This release covers the signed paper form, electronic review and the resulting p
 
 Configured subjects appear in school order. The regular subjects are 수학, 과학, 역사, 한국사, 중국어, followed by Capstone Project, 대회준비, then 토플, SAT, AP, then 신앙, 기타. Additional subjects follow in the school directory’s order. The scanner also reads earlier application-generated forms with the matching subject catalogue. The original HWP requires the application's registration marks and layout to be read automatically. / 학교 배정표에 등록된 기본교과목은 수학·과학·역사·한국사·중국어 순으로 인쇄한다. 비교과 활동은 Capstone Project·대회준비, 시험 준비는 토플·SAT·AP, 그다음은 신앙·기타 순이다. 추가 과목은 배정표 순서를 따른다. 과목 구성이 일치하는 기존 앱 출력물도 접수할 수 있다. 학교 한글 원본을 자동 판독하려면 앱의 위치 표시와 배치가 있는 인쇄용 PDF를 사용한다.
 
+### December 3 paper revision · 12월 3일 종이 양식 개정
+
+The revised one-page paper has subject checkboxes, a site name and one unruled description area. Automatic intake currently uses the application-generated form above. A shared description has no row-to-subject mapping. Before enabling automatic routing for the revision, settle which activities each selected teacher can approve or strike when several subjects are checked. / 12월 3일 편집 양식은 과목 체크란, 사이트 명, 줄 없는 공용 내용칸 순서다. 현재 자동 접수에는 위의 앱 출력 양식을 사용한다. 개정 양식은 활동별 과목을 판독할 위치가 없어, 여러 과목을 선택했을 때 각 선생님이 승인하거나 취소할 수 있는 범위를 정해야 자동 배정에 반영할 수 있다.
+
 ## Decisions and validity · 결재와 유효기간
 
 | Situation · 상황 | Result · 처리 |

@@ -15,6 +15,7 @@ import {
   actionForm,
   api,
   portal,
+  leave,
   enter,
   onRefresh,
 } from "./ui.js";
@@ -656,6 +657,22 @@ export async function openDocument(id, carriedDrafts) {
     }
   }
 }
+export function passwordForm() {
+  const current = input("password", { required: true, autocomplete: "current-password" });
+  const options = { required: true, minlength: 12, maxlength: 256, autocomplete: "new-password" };
+  const next = input("password", options);
+  const confirm = input("password", options);
+  modal("내 비밀번호 변경", actionForm([
+    field("현재 비밀번호", current),
+    field("새 비밀번호 (12자 이상)", next),
+    field("새 비밀번호 확인", confirm),
+    h("p", {}, "변경하면 모든 기기에서 이 계정의 기안서 시스템 로그인이 종료됩니다."),
+  ], "비밀번호 변경", async () => {
+    await api("/api/account/password", { current: current.value, new: next.value, confirm: confirm.value });
+    await leave();
+    notify("비밀번호를 변경했습니다. 새 비밀번호로 로그인해 주세요.");
+  }));
+}
 function staffForm(config) {
   const name = input("text", { required: true }),
     email = input("email", { required: true }),
@@ -829,6 +846,7 @@ export async function settings() {
         "div",
         { class: "sectionhead titlebar" },
         h("h1", {}, "운영 설정"),
+        c.demo ? btn("내 비밀번호 변경", passwordForm) : null,
         btn("문서 목록", portal),
       ),
       ...schoolSettings(c, section, settings),

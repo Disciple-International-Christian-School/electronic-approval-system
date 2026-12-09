@@ -49,3 +49,7 @@ Append milestones in chronological order. Include the date, outcome and verifica
 ## 2026-12-01 · School paper form / 학교 종이 기안서
 
 - Recorded the existing supervisor signature field, the student number and name fields, and the 12 printed choices for each activity. / 기존 감독자 서명란, 학번·이름 입력란과 활동별로 표시할 선택 항목 12개를 기록했다.
+
+## 2026-12-09 · School workflow integration · 학교 결재 통합
+
+- Combined the signed-scan workflow from PR #4 and the demo staff password controls from PR #5 for review against `main`. Google handles school staff credentials. / 기본 브랜치에서 함께 검토할 수 있도록 PR #4의 서명 스캔 결재와 PR #5의 데모 교직원 비밀번호 변경을 통합했다. 학교 교직원 계정 인증은 Google에서 관리한다.

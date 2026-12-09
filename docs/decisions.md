@@ -72,3 +72,7 @@ On the school’s HWP form, enter the student number and name in the row below t
 | Other · 신앙·기타 | 신앙, 기타 |
 
 The lobby scanner reads the layout printed by the application. Supporting the school’s HWP layout requires mapping its fields and checking a printed scan. / 현재 로비 스캐너는 앱에서 출력하는 PDF 배치를 판독한다. 학교 한글 양식으로 자동 접수하려면 입력란 위치를 연결하고 실제 인쇄본을 스캔해 확인해야 한다. [Scanner rehearsal · 스캔 시연](operations.md)
+
+## 2026-12-09 · D04 shared description · 개정 종이 양식의 공용 내용칸
+
+The December 3 layout puts all subject selections above a single description. The confirmed per-subject workflow continues for app-generated forms. The authority to approve part of a shared description needs a school decision before that layout can be routed. / 12월 3일 양식은 과목을 상단에서 체크하고 한 내용칸에 활동을 적는다. 앱 출력물에는 기존 과목별 결재 규칙을 적용한다. 개정 양식을 자동 배정하려면 공용 내용 중 각 과목 선생님이 부분 승인할 범위를 정해야 한다. [Current rules · 현행 규칙](current-approval.md)
