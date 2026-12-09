@@ -111,7 +111,10 @@ def submit(user, nonce, content, filename, token=None, *, allow_queue=False, que
         reused = con.execute(
             """SELECT 1 FROM docs d
              JOIN school_scan_receipts r ON r.doc=d.id JOIN versions v ON v.doc=d.id AND v.rev=1
-             WHERE d.owner=? AND d.status='rejected' AND (r.input_hash=? OR v.sha256=?) LIMIT 1""",
+             WHERE d.owner=? AND (r.input_hash=? OR v.sha256=?)
+               AND (d.status='rejected' OR EXISTS (
+                   SELECT 1 FROM approval_tasks t WHERE t.doc=d.id AND t.kind='subject' AND t.state='rejected'
+               )) LIMIT 1""",
             (owner, digest, scans.fingerprint(body))
         ).fetchone()
         if reused:

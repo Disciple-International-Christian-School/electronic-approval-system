@@ -139,10 +139,12 @@ async def run():
             await expect(button("내 비밀번호 변경")).to_be_visible()
             await page.locator(".docrow").click()
             await page.get_by_label("사유", exact=False).fill("실험 장비 점검")
-            await button("과목 전체 거절").click()
-            await expect(button("다시 수정하기")).to_be_visible()
-            await button("다시 수정하기").click()
-            await decide("임시 저장")
+            await button("과목 거절").click()
+            await expect(button("돌아가기")).to_be_visible()
+            await button("돌아가기").click()
+            await expect(button("임시 저장")).to_have_count(0)
+            await expect(page.get_by_text("줄 선택으로 취소선 긋기", exact=True)).to_have_count(0)
+            await expect(page.get_by_label("스캔 원본에 취소선 긋기")).to_be_hidden()
             await logout()
             await expect(page.get_by_text("실험 장비 점검")).to_have_count(0)
             await student("수정내용 확인하기")
@@ -155,7 +157,8 @@ async def run():
 
             await staff("science")
             await page.locator(".docrow").click()
-            await button("과목 전체 거절").click()
+            await page.get_by_label("사유", exact=False).fill("실험 장비 점검")
+            await button("과목 거절").click()
             await decide("과학 과목 거절하기")
             await logout()
             await student("수정내용 확인하기")
@@ -164,6 +167,7 @@ async def run():
             await expect(
                 page.get_by_label("과목별 상태").get_by_text("과학 거절", exact=True)
             ).to_be_visible()
+            await expect(button("새 기안서 등록")).to_be_visible()
             await page.clock.install()
             await page.clock.fast_forward(31000)
             await expect(button("교직원 로그인")).to_be_visible()
@@ -171,14 +175,14 @@ async def run():
             for person in ("teacher", "deputy", "principal"):
                 await staff(person)
                 await page.locator(".docrow").click()
-                if person == "teacher":
+                if person == "deputy":
                     await page.get_by_text(
                         "줄 선택으로 취소선 긋기", exact=True
                     ).click()
                     await page.get_by_label("줄의 시작 위치 (%)", exact=True).fill("5")
                     await page.get_by_label("줄의 끝 위치 (%)", exact=True).fill("15")
                     await button("취소선 추가").click()
-                await decide("결재 완료")
+                await decide("과목 승인" if person == "teacher" else "결재 완료")
                 await logout()
             await expect(
                 page.get_by_label("과목별 상태").get_by_text("수학 일부 사용 가능")
@@ -254,7 +258,7 @@ async def run():
             await logout()
             await staff("teacher")
             await page.locator(".docrow").filter(has_text=receipts[2]["code"]).click()
-            await expect(button("결재 완료")).to_be_visible()
+            await expect(button("과목 승인")).to_be_visible()
             await logout()
             await page.unroute("**/api/docs")
             await student("기안서 제출")
@@ -307,7 +311,7 @@ async def run():
             assert not errors, errors
             await browser.close()
         print(
-            "Browser acceptance passed: 390px and 1280px, private draft, subject refusal, idle clear, final PDF, "
+            "Browser acceptance passed: 390px and 1280px, read-only subject review, subject refusal, idle clear, final PDF, "
             "retried uploads, lobby scanner, scoped reapproval, review correction and paired kiosk."
         )
     finally:

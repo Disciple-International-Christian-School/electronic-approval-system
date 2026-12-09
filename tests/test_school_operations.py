@@ -48,11 +48,17 @@ class SchoolOperations(unittest.TestCase):
         for login, key in [("teacher", "수학"), ("science", "과학"), ("deputy", "manager"), ("principal", "principal")]:
             self.act(login, key)
 
+    def legacy_draft(self, key, marks, reason):
+        task = self.task(key)
+        with database(True) as con:
+            con.execute("UPDATE approval_tasks SET marks=?,reason=?,version=version+1 WHERE id=?",
+                        (json.dumps(marks), reason, task["id"]))
+
     def test_force_reject_keeps_other_drafts_and_requires_current_version_for_affected_task(self):
         first, second, science = self.lines
         math_draft = [subjects._whole_line(line) for line in [first, second]]
-        self.act("teacher", "수학", "save", marks=math_draft, reason="검토 중")
-        self.act("science", "과학", "save", marks=[subjects._whole_line(science)], reason="별도 검토")
+        self.legacy_draft("수학", math_draft, "검토 중")
+        self.legacy_draft("과학", [subjects._whole_line(science)], "별도 검토")
         untouched = self.task("과학")
         old_math = self.task("수학")
         with self.assertRaises(Issue):
@@ -139,7 +145,7 @@ class SchoolOperations(unittest.TestCase):
         self.assertEqual(self.task("과학"), sibling)
 
     def test_transfer_in_flight_invalidates_previous_teacher_draft(self):
-        self.act("teacher", "수학", "save", marks=[subjects._whole_line(self.lines[0])], reason="개인 메모")
+        self.legacy_draft("수학", [subjects._whole_line(self.lines[0])], "개인 메모")
         old = self.task("수학")
         data = dict(classroom="2-1", subject="수학", uid=self.users["science"]["id"])
         with self.assertRaises(Issue):

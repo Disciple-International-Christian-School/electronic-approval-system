@@ -53,3 +53,5 @@ Append milestones in chronological order. Include the date, outcome and verifica
 ## 2026-12-09 · School workflow integration · 학교 결재 통합
 
 - Combined the signed-scan workflow from PR #4 and the demo staff password controls from PR #5 for review against `main`. Google handles school staff credentials. / 기본 브랜치에서 함께 검토할 수 있도록 PR #4의 서명 스캔 결재와 PR #5의 데모 교직원 비밀번호 변경을 통합했다. 학교 교직원 계정 인증은 Google에서 관리한다.
+
+- Subject teachers now approve or reject one subject at a time. Their scan view is read-only, and pending drafts from earlier versions cannot become final marks. Students may file a new signed request for a rejected subject. / 과목 결재는 과목별 승인·거절로 확정했다. 과목 선생님은 원본을 열람하며 종전 미확정 초안은 새 결재에 반영되지 않는다. 학생은 거절된 과목을 새로 작성해 서명받은 기안서로 다시 신청할 수 있다.

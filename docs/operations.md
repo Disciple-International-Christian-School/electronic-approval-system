@@ -32,7 +32,7 @@ Open `http://127.0.0.1:8080`. On the first run with a fresh database, the demo p
 
 1. Sign in as a student, download the form, fill one subject bubble per handwritten line, and obtain the student leader’s signature. For an isolated rehearsal, the two commands below generate a blank activity form for a fictional student and a completed sample scan. / 학생으로 로그인해 양식을 내려받는다. 손글씨 한 줄마다 해당 과목 칸 하나를 채우고 학생리더의 서명을 받는다. 격리 시연에서는 아래 명령으로 가상 학생용 양식과 작성된 예시 스캔을 만들 수 있다.
 2. Select the completed scan through file intake or use the lobby scanner described below. Keep the receipt. Subject teachers receive the form together. / 작성한 양식을 파일로 접수하거나 아래의 로비 스캐너로 제출하고 접수번호를 확인한다. 과목 선생님들께 동시에 전달된다.
-3. Save a word-level strikethrough as a teacher. Before completion, the student’s scan should show the original word. Complete that subject, then reopen the student’s scan to see the confirmed mark. / 과목 선생님으로 단어에 취소선을 긋고 저장한다. 결재 완료 전 학생 화면에는 원문이 그대로 보여야 한다. 해당 과목의 결재를 완료한 뒤 학생 화면에서 확정된 취소선을 확인한다.
+3. As a subject teacher, open a filing, confirm that the scan is read-only, and select **과목 승인** or **과목 거절**. For a rejection, check the subject name before confirming. Verify the student can see the decision and start a new filing. / 과목 선생님으로 기안서를 열어 스캔이 읽기 전용인지 확인하고 **과목 승인** 또는 **과목 거절**을 선택한다. 거절 시 과목명을 확인하고 확정한다. 학생 화면에서 결과를 확인하고 새 기안서 등록을 열어 본다.
 4. Complete all other subjects and have the coordinator pass the surviving activities to the principal. After the principal approves, check final use eligibility. On a separate application, reject all subjects and check that routing stops before the coordinator. / 나머지 과목의 결재를 모두 마치고 담당 선생님이 승인된 내용을 교장 선생님께 보낸다. 최종 승인 후 사용 가능 여부를 확인한다. 다른 신청으로 전 과목 거절 시 담당 선생님께 넘어가지 않는지도 확인한다.
 
 ```sh

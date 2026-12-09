@@ -140,15 +140,16 @@ function reviewPanel(doc, viewer, reopen, epoch) {
   const panel = card("내 결재", tasks.length > 1 ? field("결재할 과목", picker) : null, body);
   let busy = false, current = drafts.get(tasks[0]?.id), previewAll = false;
   const mutable = () => S.seq === epoch && panel.isConnected;
-  function allowed() {
-    return lines.filter(l => !l.cancelled && (current.kind !== "subject" || l.subject === current.subject));
-  }
+  const remainingLines = lines.filter(line => !line.cancelled);
   function redraw() {
-    const allowedLines = allowed();
+    if (current.kind === "subject") {
+      viewer.edit([], [], null, false);
+      return;
+    }
     const displayMarks = previewAll
-      ? allowedLines.map(l => ({line:l.id, x:l.x0, end:l.x1, y:(l.y0 + l.y1) / 2}))
+      ? remainingLines.map(l => ({line:l.id, x:l.x0, end:l.x1, y:(l.y0 + l.y1) / 2}))
       : current.marks;
-    viewer.edit(allowedLines, displayMarks, mark => {
+    viewer.edit(remainingLines, displayMarks, mark => {
       if (busy || previewAll) return;
       if (current.marks.length >= 250) return notify("취소선은 250개까지 그을 수 있어요.");
       current.marks.push(mark);
@@ -178,7 +179,7 @@ function reviewPanel(doc, viewer, reopen, epoch) {
     const subject = task.kind === "subject";
     const scope = subject ? task.subject + " 과목" : "기안서 전체";
     const error = h("p", {class:"error", role:"alert"});
-    const back = btn("다시 수정하기", close);
+    const back = btn("돌아가기", close);
     const confirm = btn(scope + " 거절하기", async () => {
       if (busy) return;
       confirm.disabled = back.disabled = true;
@@ -208,7 +209,7 @@ function reviewPanel(doc, viewer, reopen, epoch) {
     try {
       const result = await api("/api/docs/" + doc.id + "/decision", {
         task: task.id, version: task.version, action,
-        marks: task.marks, reason: task.reason, confirmed,
+        ...(task.kind === "subject" ? {} : {marks: task.marks}), reason: task.reason, confirmed,
       });
       if (!mutable()) return;
       if (result.confirmation) {
@@ -232,7 +233,6 @@ function reviewPanel(doc, viewer, reopen, epoch) {
   }
   function render() {
     const task = current;
-    const permitted = allowed();
     const reason = h("textarea", {maxlength: 2000, placeholder: "학생과 다음 결재자가 확인할 수 있어요."});
     reason.value = task.reason;
     reason.oninput = () => { task.reason = reason.value; task.dirty = true; };
@@ -242,12 +242,21 @@ function reviewPanel(doc, viewer, reopen, epoch) {
       try { await send(action); }
       catch (e) { if (mutable()) error.textContent = e.message; }
     };
+    if (task.kind === "subject") {
+      body.replaceChildren(h("fieldset", {class:"review-fields stack"},
+        h("legend", {}, task.subject + " 과목 결재"),
+        field("사유 (선택)", reason), error,
+        actions(btn("과목 승인", () => post("complete"), "btn"),
+          btn("과목 거절", () => showConfirmation(task), "danger"))));
+      redraw();
+      return;
+    }
     const undo = btn("마지막 취소선 지우기", () => {
       if (!task.marks.length) return;
       task.marks.pop(); task.dirty = true; redraw();
     });
     undo.setAttribute("data-undo", "");
-    const rowPick = h("select", {}, permitted.map(l =>
+    const rowPick = h("select", {}, remainingLines.map(l =>
       opt(l.id, l.subject + " · " + (l.page+1) + "쪽 " + (lines.indexOf(l)+1) + "번째 활동")));
     const from = input("number", {min:0,max:100,step:1,value:0}),
       to = input("number", {min:0,max:100,step:1,value:100});
@@ -255,7 +264,7 @@ function reviewPanel(doc, viewer, reopen, epoch) {
       h("div", {class:"stack gap"}, field("활동 줄",rowPick),
         h("div",{class:"range-pair"},field("줄의 시작 위치 (%)",from),field("줄의 끝 위치 (%)",to)),
         btn("취소선 추가", () => {
-          const l = permitted.find(l => l.id === Number(rowPick.value));
+          const l = remainingLines.find(l => l.id === Number(rowPick.value));
           if (!l || from.value === "" || to.value === "" || !from.checkValidity() || !to.checkValidity() ||
               Number(from.value) >= Number(to.value)) return notify("줄 안에서 시작과 끝 위치를 차례로 지정해 주세요.");
           if (task.marks.length >= 250) return notify("취소선은 250개까지 그을 수 있어요.");
@@ -265,14 +274,14 @@ function reviewPanel(doc, viewer, reopen, epoch) {
           task.dirty = true; viewer.load(l.page); redraw();
         })));
     const fields = h("fieldset", {class:"review-fields stack"},
-      h("legend", {}, task.subject ? task.subject + " 과목 결재" : roleNames[task.kind] + " 결재"),
+      h("legend", {}, roleNames[task.kind] + " 결재"),
       h("p", {class:"note"}, "스캔 원본에서 취소할 단어 위를 가로로 그어 주세요. 점선으로 표시된 줄을 수정할 수 있어요."),
       undo,
       h("details", {"data-mark-list":""}, h("summary", {}, "취소선 선택해서 지우기"),
         h("ul", {class:"mark-list"})),
       keyboard, field("사유 (선택)", reason), error,
       actions(btn("임시 저장", () => post("save")), btn("결재 완료", () => post("complete"), "btn")),
-      btn(task.kind === "subject" ? "과목 전체 거절" : "기안서 전체 거절", () => showConfirmation(task), "danger"));
+      btn("기안서 전체 거절", () => showConfirmation(task), "danger"));
     body.replaceChildren(fields);
     redraw();
   }
@@ -311,8 +320,9 @@ export function displaySchool(doc, epoch, openDocument, newScan, carried) {
       : doc.status === "rejected" ? "이 기안서의 모든 과목은 최종 사용 불가예요."
       : "교장 선생님이 최종 승인한 뒤에 활동을 시작할 수 있어요."));
   if (doc.expires_at) progress.append(h("p", {class: "note"}, "사용 기한 · " + fmt(doc.expires_at) + " (한국 시간)"));
-  if (["rejected", "withdrawn"].includes(doc.status) && S.user.role === "student") {
-    progress.append(h("p",{class:"note gap"},"재신청하려면 새 기안서에 학생리더의 서명을 다시 받아 주세요."),
+  if (S.user.role === "student" && (["rejected", "withdrawn"].includes(doc.status) ||
+      school.subjects.some(subject => subject.state === "rejected"))) {
+    progress.append(h("p",{class:"note gap"},"다시 신청할 과목과 내용을 새 기안서에 작성하고 학생리더의 서명을 받아 주세요."),
       btn("새 기안서 등록",newScan));
   }
   if (doc.status === "approved" && S.user.role !== "student") {

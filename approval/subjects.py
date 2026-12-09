@@ -207,7 +207,10 @@ def act(user, doc_id, data):
         if (task["state"] != "pending" or doc["status"] != "pending"
                 or type(data.get("version")) is not int or task["version"] != data["version"]):
             raise Issue("결재 상태가 바뀌었습니다. 새로고침 후 확인해 주세요.", 409)
-        reason = data.get("reason", task["reason"])
+        subject_review = task["kind"] == "subject"
+        if subject_review and (action == "save" or data.get("marks", []) != []):
+            raise Issue("과목 결재에서는 해당 과목의 승인 또는 거절만 할 수 있습니다.", 403)
+        reason = data.get("reason", "" if subject_review else task["reason"])
         if not isinstance(reason, str) or len(reason) > 2000:
             raise Issue("사유는 2000자 이내로 작성해 주세요.")
         reason = reason.strip()
@@ -219,7 +222,8 @@ def act(user, doc_id, data):
             if (task["kind"] != "subject" or line["subject"] == task["subject"])
             and not line_cancelled(line, prior)
         }
-        marks = _validated_marks(data.get("marks", json.loads(task["marks"])), editable)
+        # A pending subject may still contain a private draft from an older release.
+        marks = [] if subject_review else _validated_marks(data.get("marks", json.loads(task["marks"])), editable)
         if action == "reject":
             if data.get("confirmed") is not True:
                 return {"confirmation": True, "scope": scope}

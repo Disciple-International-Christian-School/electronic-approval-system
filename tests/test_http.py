@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import json
 import unittest
 from unittest.mock import patch
 
@@ -227,7 +228,6 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
                 "task": task["id"],
                 "version": task["version"],
                 "action": action,
-                "marks": task["marks"],
                 **extra,
             },
         )
@@ -264,7 +264,7 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
         )
         await self.register(nonce="correct-and-scan-again")
 
-    async def test_school_drafts_final_marks_and_private_review_through_principal(self):
+    async def test_subject_decisions_are_read_only_through_principal_approval(self):
         self.f.school()
         await self.login("2601")
         path = await self.register()
@@ -283,28 +283,19 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
         math_line = next(
             line for line in teacher["school"]["lines"] if line["subject"] == "수학"
         )
-        science_line = next(
-            line for line in student["school"]["lines"] if line["subject"] == "과학"
-        )
-
-        def mark(line):
-            width = line["x1"] - line["x0"]
-            return {
-                "line": line["id"],
-                "x": line["x0"] + width * 0.05,
-                "end": line["x0"] + width * 0.12,
-                "y": (line["y0"] + line["y1"]) / 2,
-            }
-
-        math_mark = mark(math_line)
-        wrong = await self.decision(path, math, "save", marks=[mark(science_line)])
-        self.assertIn(wrong.status, (400, 403))
-        saved = await self.decision(
-            path, math, "save", marks=[math_mark], reason="Private registrar example"
-        )
-        self.assertEqual(saved.status, 200, await saved.text())
+        math_mark = {
+            "line": math_line["id"], "x": math_line["x0"], "end": math_line["x1"],
+            "y": (math_line["y0"] + math_line["y1"]) / 2,
+        }
+        for action, marks in [("save", []), ("save", [math_mark]), ("complete", [math_mark]), ("reject", [math_mark])]:
+            result = await self.decision(path, math, action, marks=marks, confirmed=True)
+            self.assertEqual(result.status, 403, await result.text())
+        # Simulate a private draft saved before the decision-only policy.
+        with database(True) as con:
+            con.execute("UPDATE approval_tasks SET marks=?,reason=?,version=version+1 WHERE id=?",
+                        (json.dumps([math_mark]), "Old draft note", math["id"]))
         (fresh,) = (await self.detail(path))["school"]["tasks"]
-        self.assertNotEqual(math["version"], fresh["version"])
+        self.assertEqual((fresh["marks"], fresh["reason"]), ([], ""))
         self.assertEqual((await self.decision(path, math, "complete")).status, 409)
 
         await self.login("2601")
@@ -330,13 +321,14 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
 
         await self.login("2601")
         edited = await self.detail(path)
-        self.assertEqual(len(edited["school"]["committed_marks"]), 1)
+        self.assertEqual(edited["school"]["committed_marks"], [])
+        self.assertNotIn("Old draft note", str(edited))
         self.assertIn("Private registrar example", str(edited["events"]))
-        self.assertEqual((await self.schoolboard())["수학"], ("partial", "pending"))
+        self.assertEqual((await self.schoolboard())["수학"], ("approved", "pending"))
         edited_png = await (
             await self.client.get(path + "/page.png?v=" + str(edited["stamp"]))
         ).read()
-        self.assertNotEqual(edited_png, initial_png)
+        self.assertEqual(edited_png, initial_png)
         await self.login("2602")
         for url in (
             path,
@@ -367,7 +359,7 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(final["status"], "approved")
         self.assertEqual(
             await self.schoolboard(),
-            {"수학": ("partial", "partial"), "과학": ("rejected", "denied")},
+            {"수학": ("approved", "allowed"), "과학": ("rejected", "denied")},
         )
         final_pdf = await self.client.get(path + "/print.pdf")
         self.assertEqual(final_pdf.status, 200)
@@ -377,6 +369,32 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("Private registrar example", str(public))
         self.assertNotIn("marks", str(public))
         self.assertNotIn("2601", str(public["items"][0]["subjects"]))
+
+    async def test_student_refiles_rejected_subject_as_a_new_signed_request(self):
+        self.f.school()
+        await self.login("2601")
+        original = {"nonce": "first-signed-form", "filename": "학교 기안서.pdf",
+                    "file": base64.b64encode(self.f.school_pdf()).decode()}
+        registered = await self.post("/api/docs", original)
+        self.assertEqual(registered.status, 201)
+        first = await registered.json()
+        path = "/api/docs/" + str(first["id"])
+        await self.login("science")
+        (task,) = (await self.detail(path))["school"]["tasks"]
+        self.assertEqual((await self.decision(path, task, "reject", confirmed=True)).status, 200)
+        await self.login("2601")
+        repeated = await self.post("/api/docs", original)
+        self.assertEqual(await repeated.json(), first)
+        reuse = await self.post("/api/docs", original | {"nonce": "second-signed-form"})
+        self.assertEqual(reuse.status, 400)
+        self.assertIn("새 기안서", (await reuse.json())["error"])
+        new_path = await self.register([("과학", "Revised research plan")], nonce="second-signed-form")
+        fresh = await self.detail(new_path)
+        self.assertNotEqual(fresh["code"], first["code"])
+        self.assertEqual([(r["name"], r["state"]) for r in fresh["school"]["subjects"]], [("과학", "pending")])
+        old = await self.detail(path)
+        self.assertEqual({r["name"]: r["state"] for r in old["school"]["subjects"]},
+                         {"수학": "pending", "과학": "rejected"})
 
     async def test_later_reviewers_can_cancel_more_but_keep_prior_strikes(self):
         self.f.school(same_teacher=True)
@@ -475,21 +493,13 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
             (await (await self.client.get("/api/docs")).json())["total"], 0
         )
 
-    async def test_confirm_full_strike_and_end_without_delivery_to_manager(self):
+    async def test_confirm_subject_rejection_and_end_without_delivery_to_manager(self):
         self.f.school()
         await self.login("2601")
         path = await self.register([("수학", "Only subject")])
         await self.login("teacher")
-        view = (await self.detail(path))["school"]
-        (task,) = view["tasks"]
-        (line,) = view["lines"]
-        whole_line = {
-            "line": line["id"],
-            "x": line["x0"],
-            "end": line["x1"],
-            "y": (line["y0"] + line["y1"]) / 2,
-        }
-        check = await self.decision(path, task, "complete", marks=[whole_line])
+        (task,) = (await self.detail(path))["school"]["tasks"]
+        check = await self.decision(path, task, "reject")
         self.assertEqual(check.status, 200, await check.text())
         self.assertTrue((await check.json())["confirmation"])
         self.assertEqual((await self.schoolboard())["수학"][0], "pending")

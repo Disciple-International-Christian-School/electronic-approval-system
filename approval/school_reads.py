@@ -114,7 +114,10 @@ def private_projection(con, doc, user):
     if doc["status"] != "pending":
         mine = []
     for task in mine:
-        task["marks"] = json.loads(task["marks"])
+        if task["kind"] == "subject":
+            task["marks"], task["reason"] = [], ""
+        else:
+            task["marks"] = json.loads(task["marks"])
     visible_lines = []
     for line in lines:
         bounds = {key: line[key] for key in ("id", "subject", "page", "x0", "y0", "x1", "y1")}

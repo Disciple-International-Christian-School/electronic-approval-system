@@ -76,3 +76,7 @@ The lobby scanner reads the layout printed by the application. Supporting the sc
 ## 2026-12-09 · D04 shared description · 개정 종이 양식의 공용 내용칸
 
 The December 3 layout puts all subject selections above a single description. The confirmed per-subject workflow continues for app-generated forms. The authority to approve part of a shared description needs a school decision before that layout can be routed. / 12월 3일 양식은 과목을 상단에서 체크하고 한 내용칸에 활동을 적는다. 앱 출력물에는 기존 과목별 결재 규칙을 적용한다. 개정 양식을 자동 배정하려면 공용 내용 중 각 과목 선생님이 부분 승인할 범위를 정해야 한다. [Current rules · 현행 규칙](current-approval.md)
+
+## 2026-12-09 · D02–D04 subject decisions · 과목 단위 승인과 거절 확정
+
+Subject teachers read the submission and approve or reject each assigned subject in full. This supersedes subject-teacher edits and draft strikes in the December 1 decision and resolves the shared-description question above. A teacher may include a reason with the decision. Students wishing to try again write a fresh signed filing. The coordinator and principal continue the review of surviving activities. / 과목 선생님은 제출된 기안서를 읽고 자신이 맡은 과목별로 승인 또는 거절한다. 이 결정은 12월 1일의 과목 선생님 직접 수정·취소선 초안을 대체하며 공용 내용칸도 같은 기준을 적용한다. 결재 사유는 선택 사항이다. 다시 신청하려는 학생은 새 기안서를 작성하고 서명받아 접수한다. 승인된 과목은 담당 선생님을 거쳐 교장 결재로 진행한다.

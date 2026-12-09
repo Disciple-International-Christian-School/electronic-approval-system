@@ -12,13 +12,13 @@ Configured subjects appear in school order. The regular subjects are 수학, 과
 
 ### December 3 paper revision · 12월 3일 종이 양식 개정
 
-The revised one-page paper has subject checkboxes, a site name and one unruled description area. Automatic intake currently uses the application-generated form above. A shared description has no row-to-subject mapping. Before enabling automatic routing for the revision, settle which activities each selected teacher can approve or strike when several subjects are checked. / 12월 3일 편집 양식은 과목 체크란, 사이트 명, 줄 없는 공용 내용칸 순서다. 현재 자동 접수에는 위의 앱 출력 양식을 사용한다. 개정 양식은 활동별 과목을 판독할 위치가 없어, 여러 과목을 선택했을 때 각 선생님이 승인하거나 취소할 수 있는 범위를 정해야 자동 배정에 반영할 수 있다.
+On the December 3 form, students check subjects and write one shared description. Reviewers decide on each selected subject as a whole. Students do not need to assign passages to teachers. Automatic scanning currently supports the application-generated layout described above. / 12월 3일 양식에서는 과목을 체크하고 하나의 내용칸에 작성한다. 선생님은 선택된 과목 단위로 결재하며 학생이 문장을 과목별로 나눌 필요는 없다. 현재 자동 판독은 위의 앱 출력 양식을 지원한다.
 
 ## Decisions and validity · 결재와 유효기간
 
 | Situation · 상황 | Result · 처리 |
 |---|---|
-| Subject review · 과목 결재 | Subject teachers review their own rows in parallel. Each subject has its own decision. Saved marks remain private until confirmed. Teachers can strike individual words, approve the remainder, or reject their entire subject. / 과목 선생님들은 동시에 본인 과목의 줄을 검토한다. 과목별로 따로 확정하며, 저장한 초안은 확정 전까지 본인만 본다. 단어 단위 취소 후 나머지를 승인하거나 과목 전체를 거절할 수 있다. |
+| Subject review · 과목 결재 | Each assigned teacher reads the scan and approves or rejects the whole subject. A reason is optional. Even if one teacher covers several subjects, each has its own decision. The student can reapply for a rejected subject with a newly written and signed form while the other subjects proceed. / 각 과목 선생님은 원본을 읽고 자기 과목 전체를 승인하거나 거절한다. 사유는 선택 사항이다. 한 사람이 여러 과목을 맡아도 각각 결정한다. 학생은 거절된 과목을 다시 신청할 때 새 기안서를 작성해 학생리더의 서명을 받는다. 나머지 과목은 기존 접수번호로 결재를 계속한다. |
 | Later stages · 후속 결재 | Once every subject is complete, the coordinator reviews the surviving activities, followed by the principal. Each can strike additional activities or reject the request. All subjects rejected ends the process immediately. / 모든 과목의 결재가 끝나면 남은 활동을 담당 선생님, 교장 선생님 순서로 검토한다. 각 단계에서 추가 취소나 전체 거절이 가능하다. 전 과목이 거절되면 바로 종료한다. |
 | Validity · 기한 | Pending filings stay pending. Permission starts at the principal’s final approval, applies only to the remaining activities and expires exactly 168 hours later. / 미결재 건은 대기로 유지한다. 남은 활동은 교장 선생님이 최종 승인한 시각부터 정확히 7일(168시간) 동안 유효하다. |
 | Reapproval · 재결재 | A completed decision is locked. An administrator can reopen a completed item, restart from a completed stage, or reopen the whole request. Related later decisions repeat. Prior decisions remain in the audit history. Permission resumes only after the principal approves again. / 결재자가 확정한 결정을 직접 번복할 수 없다. 관리자가 완료된 결재 항목, 특정 단계부터 또는 전체에 대해 재결재를 요청한다. 관련 후속 결재를 다시 거치고 이전 결정은 이력에 보존한다. 최종 승인 건도 재결재 중에는 사용할 수 없고 교장이 다시 승인한 시점부터 새 기한이 적용된다. |
