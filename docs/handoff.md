@@ -1,6 +1,12 @@
 # Current handoff · 현재 인수인계
 
-## 2026-12-09 · Resume point · 재개 지점
+## 2026-12-09 · Three-block scanner · 과목별 양식 스캔
+
+[PR #6](https://github.com/Haeun-Jo-09/electronic-approval-system/pull/6) is on `main`. Branch `feature/subject-paper-scan` adds automatic intake for the December 9 A4 master. The earlier December 3 shared-description design is distinct. / PR #6 병합 후 새 브랜치에서 12월 9일 과목별 세 칸 양식을 스캔 접수에 연결했다. 12월 3일 공용 내용칸 양식과 구분한다.
+
+Local checks passed for the 12 printed choices, multi-page routing, a skewed shaded JPEG, several empty or uncertain blocks, identity and signature checks, and preservation of the original scan. Next, print the master and submit a fictional two-subject sample on the school scanner to check pen contrast and cropping. / 12과목, 여러 장의 배정, 기울기와 음영이 있는 JPEG, 빈칸·중복·흐린 표시, 신원·서명 검사 및 원본 보존을 검증했다. 다음은 학교 스캐너에서 가상 두 과목 기안서로 펜 농도와 잘림을 확인하는 것이다.
+
+## 2026-12-09 · PR #6 integration · PR #6 통합 기록
 
 The integration branch `integration/school-approval` combines [PR #4](https://github.com/Haeun-Jo-09/electronic-approval-system/pull/4) (school workflow) and [PR #5](https://github.com/Haeun-Jo-09/electronic-approval-system/pull/5) (demo passwords), targeting `main`. PRs #2 and #3 previously landed on `lobby-scan`; PR #1 landed on `main`. / 통합 브랜치에서 학교 결재와 데모 비밀번호 변경을 함께 검토한다. 과목별 결재와 종이 양식 문서는 이전에 로비 스캔 브랜치에, 초기 순차 결재는 기본 브랜치에 반영됐다.
 

@@ -83,7 +83,8 @@ async function reviewScan(entry, reload) {
       select.onfocus = () => {
         if (Number(page.value) !== line.page) { page.value = line.page; load(); }
       };
-      return field((line.page + 1) + "쪽 · " + (line.row + 1) + "번째 줄" +
+      const position = line.parts ? "신청 과목 " + (line.row + 1) + "번" : (line.row + 1) + "번째 줄";
+      return field((line.page + 1) + "쪽 · " + position +
         (data.review.includes(key) ? " · 확인 필요" : ""), select);
     });
     const signature = input("checkbox", {required: true});

@@ -98,6 +98,7 @@ def review(user, doc_id, data):
             if not chosen:
                 raise Issue("거절할 활동이 없습니다.", 409)
             marks = [subjects._whole_line(line) for line in chosen]
+            marks = subjects.include_block_sites(con, doc_id, lines, prior, marks)
             event = _event(con, user, d, op, {"scope": scope, "target": target}, reason)
             con.execute("INSERT INTO administrative_marks VALUES(?,?,?)", (event, doc_id, json.dumps(marks)))
             merged = prior + marks
@@ -106,7 +107,7 @@ def review(user, doc_id, data):
                 con.execute("UPDATE school_status SET approved_at=NULL,forced=1,reapproval=0 WHERE doc=?", (doc_id,))
                 cancel(con, doc_id)
                 return
-            line_ids = {line["id"] for line in chosen}
+            line_ids = {mark["line"] for mark in marks}
             changed_subjects = {line["subject"] for line in chosen}
             finished_subject = False
             for task in tasks:

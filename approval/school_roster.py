@@ -7,6 +7,10 @@ from .identity import student_number
 
 
 def initialize(con):
+    con.execute("""CREATE TABLE IF NOT EXISTS school_site_activities (
+        site INTEGER NOT NULL REFERENCES approval_lines(id),
+        activity INTEGER NOT NULL REFERENCES approval_lines(id),
+        PRIMARY KEY(site,activity))""")
     con.execute(
         "CREATE TABLE IF NOT EXISTS school_directory (id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL)"
     )

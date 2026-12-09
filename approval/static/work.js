@@ -57,7 +57,13 @@ export function newScan() {
   if (S.user?.role === "student" || (!S.user && S.config.kiosk)) return scannerIntake();
   uploadIntake();
 }
-const templateLink = () => h("a", { class: "formlink", href: S.user ? "/api/school/form.pdf" : "/api/kiosk/form.pdf", target: "_blank", rel: "noopener" }, "작성용 기안서 양식 열기 (PDF)");
+function templateLinks() {
+  const path = S.user ? "/api/school/form.pdf" : "/api/kiosk/form.pdf";
+  const link = (layout, name) => h("a", {class: "formlink", href: path + "?layout=" + layout,
+    target: "_blank", rel: "noopener"}, name);
+  return h("div", {class: "actions"}, link("blocks", "과목별 작성 양식 (PDF)"),
+    link("numbered", "번호형 양식 (PDF)"));
+}
 const reviewRequest = () => {
   const checkbox = input("checkbox");
   return {checkbox, label: h("label", {class: "inlinefield"}, checkbox, "과목 표시나 서명을 관리자가 확인한 후 접수")};
@@ -103,9 +109,9 @@ function uploadIntake() {
       h(
         "p",
         { class: "muted" },
-        "이름과 학번을 확인하고, 활동 한 줄마다 과목 한 칸을 색칠하세요. 학생리더의 서명을 직접 받은 뒤 양식 전체를 스캔해 주세요.",
+        "이름과 학번을 확인하고, 과목별 작성 양식은 각 칸에서 과목 하나를 칠하고 오른쪽에 사이트명과 활동을 적으세요. 학생리더의 서명을 직접 받은 뒤 양식 전체를 스캔해 주세요.",
       ),
-      templateLink(),
+      templateLinks(),
       field("스캔 파일 (PDF·JPG·PNG, 최대 12MB)", file), review.label,
     ],
     "접수하기",
@@ -128,11 +134,11 @@ function scannerIntake() {
   const controller = new AbortController();
   let payload, nonce, busy = false;
   const preview = h("div", {class: "scan-preview"});
-  const status = h("p", {role: "status"}, "과목을 한 줄에 하나씩 표시하고 학생리더 서명을 받은 기안서를 스캐너에 올려 주세요.");
+  const status = h("p", {role: "status"}, "신청할 과목을 한 칸에 하나씩 칠하고 학생리더 서명을 받은 기안서를 스캐너에 올려 주세요.");
   const scan = btn("스캔 시작", capture, "btn");
   const confirm = btn("확인 후 제출", submit, "btn");
   const upload = btn("기존 파일로 접수", uploadIntake);
-  const body = h("div", {class: "stack"}, status, templateLink(), preview, review.label, actions(scan, confirm, session ? upload : null));
+  const body = h("div", {class: "stack"}, status, templateLinks(), preview, review.label, actions(scan, confirm, session ? upload : null));
   const active = () => !controller.signal.aborted && S.user === session && body.isConnected;
   function controls(working) {
     busy = working;
