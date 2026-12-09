@@ -35,6 +35,7 @@ function scanViewer(doc) {
   let onMark = () => {};
   const paper = h("div", {class: "paper"}),
     image = h("img", {class: "docimg", alt: "기안서 스캔 미리보기"}),
+    highlights = h("div", {class: "scan-highlights", "aria-hidden": "true"}),
     overlay = h("canvas", {"aria-label": "스캔 원본에 취소선 긋기", hidden: true}),
     info = h("small", {}),
     error = h("p", {class: "error", role: "alert"}),
@@ -44,7 +45,16 @@ function scanViewer(doc) {
     h("div", {class: "sectionhead"}, h("h2", {}, "스캔 원본"),
       doc.pages > 1 ? actions(prev, info, next) : null),
     paper, error);
-  paper.append(image, overlay);
+  paper.append(image, highlights, overlay);
+  function showSubjectLines() {
+    const visible = editing ? [] : lines.filter(line => line.page === page);
+    highlights.replaceChildren(...visible.map(line => {
+      const box = h("span", {});
+      Object.assign(box.style, {left: line.x0*100+"%", top: line.y0*100+"%",
+        width: (line.x1-line.x0)*100+"%", height: (line.y1-line.y0)*100+"%"});
+      return box;
+    }));
+  }
   function draw() {
     if (!editing || !image.naturalWidth) return;
     const w = overlay.width = image.naturalWidth;
@@ -74,6 +84,7 @@ function scanViewer(doc) {
   function load(num) {
     if (num < 0 || num >= doc.pages) return;
     page = num;
+    showSubjectLines();
     gesture = null;
     error.textContent = "";
     info.textContent = (page + 1) + " / " + doc.pages + "쪽";
@@ -124,6 +135,11 @@ function scanViewer(doc) {
       lines = allowedLines; marks = draftMarks; onMark = add; editing = enabled;
       gesture = null;
       overlay.hidden = !enabled;
+      if (!enabled && lines.length && !lines.some(line => line.page === page)) {
+        load(lines[0].page);
+      } else {
+        showSubjectLines();
+      }
       draw();
     },
   };
@@ -143,7 +159,7 @@ function reviewPanel(doc, viewer, reopen, epoch) {
   const remainingLines = lines.filter(line => !line.cancelled);
   function redraw() {
     if (current.kind === "subject") {
-      viewer.edit([], [], null, false);
+      viewer.edit(lines.filter(line => line.subject === current.subject), [], null, false);
       return;
     }
     const displayMarks = previewAll

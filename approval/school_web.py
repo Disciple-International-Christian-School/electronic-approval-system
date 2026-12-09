@@ -70,7 +70,7 @@ def register(application):
         if not u:
             raise Issue("관리자가 등록한 로비 기기에서 스캔해 주세요.", 403)
         if req.method == "GET":
-            body = await pdf_job(req, school_intake.template, u)
+            body = await pdf_job(req, school_intake.template, u, req.query.get("layout", "numbered"))
             return web.Response(body=body,content_type="application/pdf")
         async with req.app[LOCK]:
             data = await payload(req)

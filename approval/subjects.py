@@ -60,12 +60,17 @@ def create(con, user, nonce, owner_id, body, title, lines, teachers, manager_id,
     ).lastrowid
     con.execute("INSERT INTO versions VALUES(?,1,?,?,?,'scan')", (doc_id, sha, user["id"], t))
     for line in lines:
-        bounds = [line[k] for k in ("x0", "y0", "x1", "y1")]
-        ink = line.get("ink") or [[line["x0"], line["x1"]]]
-        con.execute(
-            "INSERT INTO approval_lines(doc,subject,page,x0,y0,x1,y1,ink) VALUES(?,?,?,?,?,?,?,?)",
-            (doc_id, line["subject"], line["page"], *bounds, json.dumps(ink)),
-        )
+        sites, activities = [], []
+        for part in line.get("parts", [line]):
+            bounds = [part[k] for k in ("x0", "y0", "x1", "y1")]
+            ink = part.get("ink") or [[part["x0"], part["x1"]]]
+            line_id = con.execute(
+                "INSERT INTO approval_lines(doc,subject,page,x0,y0,x1,y1,ink) VALUES(?,?,?,?,?,?,?,?)",
+                (doc_id, line["subject"], line["page"], *bounds, json.dumps(ink)),
+            ).lastrowid
+            (sites if part.get("is_site") else activities).append(line_id)
+        con.executemany("INSERT INTO school_site_activities(site,activity) VALUES(?,?)",
+                        ((site, activity) for site in sites for activity in activities))
     for kind, name, uid in tasks:
         state = "pending" if kind == "subject" else "blocked"
         con.execute(
@@ -145,6 +150,25 @@ def _whole_line(line):
         "line": line["id"], "x": line["x0"], "end": line["x1"],
         "y": (line["y0"] + line["y1"]) / 2,
     }
+
+
+def include_block_sites(con, doc_id, lines, prior, marks):
+    """A website is part of its block; it cannot authorize computer use by itself."""
+    if not marks:
+        return marks
+    linked = {}
+    for site, activity in con.execute(
+        """SELECT s.site,s.activity FROM approval_lines l
+           JOIN school_site_activities s ON s.site=l.id WHERE l.doc=?""", (doc_id,)
+    ):
+        linked.setdefault(site, []).append(activity)
+    by_id = {line["id"]: line for line in lines}
+    combined = prior + marks
+    touched = {m["line"] for m in marks}
+    extra = [_whole_line(by_id[site]) for site, activities in linked.items()
+             if touched.intersection(activities) and not line_cancelled(by_id[site], combined)
+             and all(line_cancelled(by_id[a], combined) for a in activities)]
+    return marks + extra
 
 
 def _advance(con, doc, task, result, t):
@@ -228,10 +252,10 @@ def act(user, doc_id, data):
             if data.get("confirmed") is not True:
                 return {"confirmation": True, "scope": scope}
             marks = [_whole_line(line) for line in editable.values()]
-        elif action == "complete" and all(
-            line_cancelled(line, prior + marks) for line in editable.values()
-        ):
-            return {"confirmation": True, "scope": scope}
+        elif action == "complete":
+            marks = include_block_sites(con, doc_id, lines, prior, marks)
+            if all(line_cancelled(line, prior + marks) for line in editable.values()):
+                return {"confirmation": True, "scope": scope}
 
         encoded = json.dumps(marks, allow_nan=False, separators=(",", ":"))
         version = task["version"] + 1

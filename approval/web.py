@@ -176,7 +176,7 @@ async def school_form(req):
     u = user(req)
     if u["role"] not in ("admin", "student"):
         raise Issue("학생 또는 접수 담당자만 양식을 받을 수 있습니다.", 403)
-    body = await pdf_job(req, school_intake.template, u)
+    body = await pdf_job(req, school_intake.template, u, req.query.get("layout", "numbered"))
     return web.Response(
         body=body,
         content_type="application/pdf",

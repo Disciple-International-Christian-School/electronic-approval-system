@@ -124,15 +124,18 @@ def _region(img, box):
     return img.crop(tuple(round(v * SCALE) for v in box))
 
 
-def _aligned(page):
+def page_image(page):
     if abs(page.rect.width / page.rect.height - W / H) > .15:
         raise Issue(RESCAN)
     pix = page.get_pixmap(
         matrix=pdf.Matrix(W * SCALE / page.rect.width, H * SCALE / page.rect.height),
         colorspace=pdf.csRGB, alpha=False
     )
-    img = Image.frombytes("RGB", (pix.width, pix.height),
-                          pix.samples).resize((W * SCALE, H * SCALE))
+    image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    return image.resize((W * SCALE, H * SCALE))
+
+
+def _aligned(img):
     tiny = img.convert("L").resize((W, H))
     anchors = []
     for x, y in MARKERS:
@@ -210,9 +213,9 @@ def _typed_matches(image, field, expected):
     return True
 
 
-def number_from_page(gray, expected=None):
-    region = _region(gray, NUMBER)
-    if expected and _typed_matches(region, NUMBER, expected):
+def number_from_page(gray, expected=None, field=NUMBER):
+    region = _region(gray, field)
+    if expected and _typed_matches(region, field, expected):
         return expected
     value = _field_ocr(region, "eng", True)
     if not re.fullmatch(r"[0-9]{4}", value):
@@ -220,10 +223,10 @@ def number_from_page(gray, expected=None):
     return value
 
 
-def check_name(region, expected):
+def check_name(region, expected, field=NAME):
     if not expected or not expected.strip():
         raise Issue("학생 명단의 이름을 확인할 수 없습니다.")
-    if _typed_matches(region, NAME, expected):
+    if _typed_matches(region, field, expected):
         return
     observed = _field_ocr(region, os.getenv("DICS_OCR_LANG", "kor+eng"))
 
@@ -342,6 +345,8 @@ def parse_page(gray, labels, page_no, review=None, changes=None):
 
 
 def read_scan(content, filename, subjects, student_hint, review=None, changes=None, verified=False):
+    from . import subject_paper
+
     body, title, _, _ = scans.scan(content, filename, read=False)
     layouts = {layout_code(labels, version): (labels, signature)
                for version, signature in ((1, LEGACY_SIGNATURE), (2, SIGNATURE))
@@ -350,10 +355,18 @@ def read_scan(content, filename, subjects, student_hint, review=None, changes=No
     identity_fields = []
     with pdf.open(stream=body, filetype='pdf') as scanned, pdf.open() as normalized:
         for i, page in enumerate(scanned):
-            image = _aligned(page)
-            gray = image.convert("L")
-            labels, signature = identify_page(gray, layouts)
-            page_lines = parse_page(gray, labels, i, review, changes)
+            raw = page_image(page)
+            try:
+                image = _aligned(raw)
+            except Issue:
+                image, gray = subject_paper.align(raw)
+                signature, number_box, name_box = subject_paper.SIGNATURE, subject_paper.NUMBER, subject_paper.NAME
+                page_lines = subject_paper.parse(gray, subjects, i, review, changes)
+            else:
+                gray = image.convert("L")
+                labels, signature = identify_page(gray, layouts)
+                number_box, name_box = NUMBER, NAME
+                page_lines = parse_page(gray, labels, i, review, changes)
             sig = _region(gray, signature)
             if i == 0 and not signature_present(sig):
                 light = _ink(sig, 228)
@@ -363,8 +376,8 @@ def read_scan(content, filename, subjects, student_hint, review=None, changes=No
                     raise Issue("학생리더의 서명이 없거나 흐립니다. 종이 서명을 확인하고 다시 스캔해 주세요.")
                 if not verified:
                     review.append("signature")
-            number = number_from_page(gray, student_hint)
-            identity_fields.append((number, _region(gray, NAME)))
+            number = number_from_page(gray, student_hint, number_box)
+            identity_fields.append((number, _region(gray, name_box), name_box))
             lines.extend(page_lines)
             encoded = io.BytesIO()
             image.save(encoded, format="JPEG", quality=90)

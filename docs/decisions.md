@@ -80,3 +80,7 @@ The December 3 layout puts all subject selections above a single description. Th
 ## 2026-12-09 · D02–D04 subject decisions · 과목 단위 승인과 거절 확정
 
 Subject teachers read the submission and approve or reject each assigned subject in full. This supersedes subject-teacher edits and draft strikes in the December 1 decision and resolves the shared-description question above. A teacher may include a reason with the decision. Students wishing to try again write a fresh signed filing. The coordinator and principal continue the review of surviving activities. / 과목 선생님은 제출된 기안서를 읽고 자신이 맡은 과목별로 승인 또는 거절한다. 이 결정은 12월 1일의 과목 선생님 직접 수정·취소선 초안을 대체하며 공용 내용칸도 같은 기준을 적용한다. 결재 사유는 선택 사항이다. 다시 신청하려는 학생은 새 기안서를 작성하고 서명받아 접수한다. 승인된 과목은 담당 선생님을 거쳐 교장 결재로 진행한다.
+
+## 2026-12-09 · D04 three subject blocks · 과목별 작성 양식
+
+The December 9 sheet has three independent blocks. One choice from the twelve printed subjects binds the website and all activity lines in that block to the student's class-specific teacher. A repeated subject produces one review task. The scan, including the handwritten “other” description, remains visible in the original. / 12월 9일 양식은 세 칸을 독립적으로 판독한다. 한 칸에서 선택한 과목에 해당 사이트명과 활동 전체를 연결해 학생 학급의 담당 교사에게 보낸다. 같은 과목을 두 칸에 쓰면 한 번에 결재한다. 기타의 세부 명칭을 포함한 손글씨는 원본에서 확인한다.

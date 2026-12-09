@@ -3,13 +3,15 @@
 from pathlib import Path
 import pymupdf as pdf
 
-from . import flow, identity, scans, school_form as form, school_roster
+from . import flow, identity, scans, school_form as form, school_roster, subject_paper
 from .db import Issue, database, now, record, required
 
 
-def template(user):
+def template(user, layout="numbered"):
     if user["role"] not in ("student", "admin"):
         raise Issue("학생 또는 접수 담당자로 로그인해 주세요.", 403)
+    if layout not in ("numbered", "blocks"):
+        raise Issue("지원하는 종이 기안서 양식을 선택해 주세요.")
     with database() as con:
         config = school_roster.read(con)
     if user["role"] == "student":
@@ -17,7 +19,11 @@ def template(user):
         if not identity.demo() and (not profile or profile[0] != user.get("core_student_id", profile[0])):
             raise Issue("DICS-Core의 현재 학생 정보를 확인할 수 없습니다.", 403)
         classroom = school_roster.classroom_for(config, user["login"], profile[2] if profile else None)
+        if layout == "blocks":
+            return subject_paper.render(user["login"], user["label"])
         return form.render(config["subjects"], user["login"], user["label"], classroom)
+    if layout == "blocks":
+        return subject_paper.render()
     return form.render(config["subjects"])
 
 
@@ -72,7 +78,7 @@ def submit(user, nonce, content, filename, token=None, *, allow_queue=False, que
     if any(key not in {f'{line["page"]}:{line["row"]}' for line in lines} for key in changes):
         raise Issue("원본에 있는 활동 줄만 보정할 수 있습니다.")
     number = fields[0][0]
-    if (student and number != hint) or any(n != number for n, _ in fields):
+    if (student and number != hint) or any(n != number for n, _, _ in fields):
         raise Issue("기안서와 학생의 학번을 확인하고 종이를 다시 스캔해 주세요.")
     try:
         profile = ((user["core_student_id"], user["label"]) if student and identity.demo()
@@ -87,8 +93,8 @@ def submit(user, nonce, content, filename, token=None, *, allow_queue=False, que
         raise Issue("스캔과 로그인한 학생의 정보가 일치하지 않습니다.", 403)
     if not profile or not profile[0]:
         raise Issue("학교 명단에서 학번을 확인할 수 없습니다. 종이를 확인하고 다시 스캔해 주세요.")
-    for _, region in fields:
-        form.check_name(region, profile[1])
+    for _, region, field in fields:
+        form.check_name(region, profile[1], field)
     check_session()
     if review or (manual_review and not corrections):
         if corrections:

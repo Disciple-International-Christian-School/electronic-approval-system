@@ -445,6 +445,12 @@ dialog::backdrop {
   border: 1px solid #d7e1dd;
   background: white;
 }
+.scan-highlights span {
+  position: absolute;
+  pointer-events: none;
+  outline: 1px solid #227a67;
+  background: rgba(54, 155, 121, .08);
+}
 .paper canvas {
   position: absolute;
   inset: 0;

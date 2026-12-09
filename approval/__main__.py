@@ -129,6 +129,8 @@ def main():
     for command in ("print-form", "sample-scan"):
         form = subs.add_parser(command)
         form.add_argument("destination")
+        if command == "print-form":
+            form.add_argument("--layout", choices=("numbered", "blocks"), default="numbered")
         form.add_argument("--student", required=(command == "sample-scan"))
     opt = parser.parse_args()
     if opt.cmd == "check-core":
@@ -165,8 +167,8 @@ def main():
             if not profile:
                 raise Issue("학교 명단에 학생이 없습니다.")
             user = {"role": "student", "login": number, "label": profile[1]}
-        render = school_intake.fixture_scan if opt.cmd == "sample-scan" else school_intake.template
-        body = render(user)
+        body = (school_intake.fixture_scan(user) if opt.cmd == "sample-scan"
+                else school_intake.template(user, opt.layout))
         with open(opt.destination, "xb") as output:
             output.write(body)
     elif opt.cmd == "backup":

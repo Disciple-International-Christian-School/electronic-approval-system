@@ -42,6 +42,12 @@ python -m approval sample-scan sample-2601.pdf --student 2601
 
 The application generates A4 sheets with eight activity lines and up to eight subject choices per sheet. Print the current form and scan upright with all four corner marks visible. Use one student identity throughout a multi-page submission and collect the student leader’s signature on the first submitted page. Upload one PDF (up to 12 pages), JPEG or PNG of up to 12 MiB. The signature check looks for visible handwritten marks in the designated area. The school verifies the signer in person. / 앱 양식은 A4 한 장에 활동 8줄과 최대 8개 과목 칸을 배치한다. 현재 양식으로 출력하고, 네 모서리 표시가 잘리지 않도록 정방향으로 스캔한다. 여러 쪽을 제출할 때는 모두 같은 학생으로 작성하고 제출 첫 장에 학생리더의 서명을 받는다. 파일은 12 MiB 이하 PDF(최대 12쪽)·JPEG·PNG를 지원한다. 시스템은 지정된 서명란의 필기 흔적을 확인하고, 서명자 본인 확인은 대면 서명 절차에서 이뤄진다.
 
+## Scan the three-block form · 과목별 작성 양식 스캔
+
+Open **과목별 작성 양식 (PDF)** on the intake screen or print the [blank A4 master](../approval/forms/subject-blocks.pdf). A student download includes their number and name. The paired lobby and administrator issue blank copies. The CLI equivalent is `python -m approval print-form school-blocks.pdf --layout blocks`. Use the numbered form for additional subjects outside the 12 printed choices. / 접수 화면에서 과목별 작성 양식을 열거나 위 A4 원본을 출력한다. 학생용에는 학번과 이름이 미리 기입되고 로비·관리자용은 빈 양식이다. 12개 선택지에 없는 학교 등록 과목은 번호형 양식을 사용한다.
+
+Fill one circle per used block and write the activity in its right-hand area. Use the site field for the website if applicable. Scan the whole page upright and in focus as PDF, JPG or PNG. The teacher sees the site and activity in the student’s handwriting. Empty blocks are skipped. Missing, faint or multiple subject selections on a written block are held for administrator review. Missing activities or signatures require a rescan. / 사용하는 칸마다 동그라미 하나를 칠하고 오른쪽에 활동을 작성한다. 사용할 사이트가 있으면 사이트명 칸에 적는다. 종이 전체가 보이도록 정방향으로 선명하게 스캔한 PDF·JPG·PNG를 제출한다. 과목 선생님은 사이트명과 활동을 원래 필체로 확인한다. 빈칸은 건너뛰고, 작성한 칸의 과목이 누락·흐림·중복이면 관리자가 원본을 확인한다. 활동이나 서명이 빠지면 다시 스캔한다.
+
 ## Production connections · 학교 환경 연결
 
 Run one persistent application instance behind an HTTPS reverse proxy, with a local private data directory and a supervised restart. Route the entire origin to the app. The request Origin must match APP_ORIGIN. The built-in worker checks the durable queue every 30 seconds while the app runs. / 상시 가동하는 학교 서버에서 HTTPS 역방향 프록시 뒤에 한 인스턴스를 운영한다. 경로 전체를 앱으로 전달하고 프록시의 요청 크기 제한을 17 MiB 이상으로 설정한다. 앱 종료 중에는 발송이 중지되며 재시작 시 대기열을 이어 처리한다.
