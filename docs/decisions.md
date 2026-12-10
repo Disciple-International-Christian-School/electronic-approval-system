@@ -84,3 +84,7 @@ Subject teachers read the submission and approve or reject each assigned subject
 ## 2026-12-09 · D04 three subject blocks · 과목별 작성 양식
 
 The December 9 sheet has three independent blocks. One choice from the twelve printed subjects binds the website and all activity lines in that block to the student's class-specific teacher. A repeated subject produces one review task. The scan, including the handwritten “other” description, remains visible in the original. / 12월 9일 양식은 세 칸을 독립적으로 판독한다. 한 칸에서 선택한 과목에 해당 사이트명과 활동 전체를 연결해 학생 학급의 담당 교사에게 보낸다. 같은 과목을 두 칸에 쓰면 한 번에 결재한다. 기타의 세부 명칭을 포함한 손글씨는 원본에서 확인한다.
+
+## 2026-12-10 · D04 four-block alternative · 4칸 양식 추가
+
+Students may use either A4 master. Intake identifies each page from its printed subject labels and uses that master’s bubble positions and writing areas for all blocks, including the fourth. / 학생은 3칸과 4칸 A4 양식 중 하나를 사용할 수 있다. 접수 시 각 쪽의 인쇄된 과목명 위치로 양식을 구분해 마지막 칸까지 해당 위치의 과목 표시·사이트명·활동 내용을 읽는다.
