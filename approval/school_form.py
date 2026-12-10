@@ -359,9 +359,9 @@ def read_scan(content, filename, subjects, student_hint, review=None, changes=No
             try:
                 image = _aligned(raw)
             except Issue:
-                image, gray = subject_paper.align(raw)
+                image, gray, layout = subject_paper.align(raw)
                 signature, number_box, name_box = subject_paper.SIGNATURE, subject_paper.NUMBER, subject_paper.NAME
-                page_lines = subject_paper.parse(gray, subjects, i, review, changes)
+                page_lines = subject_paper.parse(gray, layout, subjects, i, review, changes)
             else:
                 gray = image.convert("L")
                 labels, signature = identify_page(gray, layouts)

@@ -10,7 +10,8 @@ from .db import Issue, database, now, record, required
 def template(user, layout="numbered"):
     if user["role"] not in ("student", "admin"):
         raise Issue("학생 또는 접수 담당자로 로그인해 주세요.", 403)
-    if layout not in ("numbered", "blocks"):
+    block_layout = subject_paper.LAYOUTS.get(layout)
+    if layout != "numbered" and block_layout is None:
         raise Issue("지원하는 종이 기안서 양식을 선택해 주세요.")
     with database() as con:
         config = school_roster.read(con)
@@ -19,11 +20,11 @@ def template(user, layout="numbered"):
         if not identity.demo() and (not profile or profile[0] != user.get("core_student_id", profile[0])):
             raise Issue("DICS-Core의 현재 학생 정보를 확인할 수 없습니다.", 403)
         classroom = school_roster.classroom_for(config, user["login"], profile[2] if profile else None)
-        if layout == "blocks":
-            return subject_paper.render(user["login"], user["label"])
+        if block_layout:
+            return subject_paper.render(user["login"], user["label"], layout=block_layout)
         return form.render(config["subjects"], user["login"], user["label"], classroom)
-    if layout == "blocks":
-        return subject_paper.render()
+    if block_layout:
+        return subject_paper.render(layout=block_layout)
     return form.render(config["subjects"])
 
 

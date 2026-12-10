@@ -61,7 +61,8 @@ function templateLinks() {
   const path = S.user ? "/api/school/form.pdf" : "/api/kiosk/form.pdf";
   const link = (layout, name) => h("a", {class: "formlink", href: path + "?layout=" + layout,
     target: "_blank", rel: "noopener"}, name);
-  return h("div", {class: "actions"}, link("blocks", "과목별 작성 양식 (PDF)"),
+  return h("div", {class: "actions"}, link("blocks", "3과목 양식 (PDF)"),
+    link("blocks-4", "4과목 양식 (PDF)"),
     link("numbered", "번호형 양식 (PDF)"));
 }
 const reviewRequest = () => {
