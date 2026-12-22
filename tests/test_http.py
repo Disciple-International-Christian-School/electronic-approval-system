@@ -242,23 +242,26 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
     async def test_personal_block_pdf_registration(self):
         self.f.school()
         await self.login("2601")
-        response = await self.client.get("/api/school/form.pdf?layout=blocks")
-        self.assertEqual(response.status, 200)
-        with pdf.open(stream=await response.read(), filetype="pdf") as doc:
-            self.assertEqual(len(doc), 1)
-            page = doc[0]
-            page.draw_polyline([(173, 121), (182, 103), (195, 121), (208, 108)], width=2)
-            page.draw_circle((70, 253.5), 3.6, color=None, fill=(0, 0, 0))
-            page.insert_text((310, 228), "Math site")
-            page.insert_text((252, 298), "Explore geometry")
-            raw = doc.tobytes()
-        response = await self.post("/api/docs", {"nonce":"personal-blocks", "filename":"signed.pdf",
-                                                "file":base64.b64encode(raw).decode()})
-        self.assertEqual(response.status, 201, await response.text())
-        doc_id = (await response.json())["id"]
-        with database() as con:
-            lines = con.execute("SELECT subject FROM approval_lines WHERE doc=?", (doc_id,)).fetchall()
-            self.assertEqual([line[0] for line in lines], ["수학", "수학"])
+        for layout, bubble_y, site_y, activity_y in [("blocks", 253.5, 228, 298),
+                                                      ("blocks-4", 579, 570, 637)]:
+            with self.subTest(layout=layout):
+                response = await self.client.get("/api/school/form.pdf?layout=" + layout)
+                self.assertEqual(response.status, 200)
+                with pdf.open(stream=await response.read(), filetype="pdf") as doc:
+                    self.assertEqual(len(doc), 1)
+                    page = doc[0]
+                    page.draw_polyline([(173, 121), (182, 103), (195, 121), (208, 108)], width=2)
+                    page.draw_circle((70, bubble_y), 3.6, color=None, fill=(0, 0, 0))
+                    page.insert_text((310, site_y), "Math site")
+                    page.insert_text((252, activity_y), "Explore geometry")
+                    raw = doc.tobytes()
+                response = await self.post("/api/docs", {"nonce": "personal-" + layout, "filename": "signed.pdf",
+                                                         "file": base64.b64encode(raw).decode()})
+                self.assertEqual(response.status, 201, await response.text())
+                doc_id = (await response.json())["id"]
+                with database() as con:
+                    lines = con.execute("SELECT subject FROM approval_lines WHERE doc=?", (doc_id,)).fetchall()
+                    self.assertEqual([line[0] for line in lines], ["수학", "수학"])
 
     async def test_new_registration_refuses_unsigned_forms_and_old_format(self):
         self.f.school()

@@ -1,7 +1,8 @@
-"""Exercise the distributed December 9 PDF, including a raster-only phone-like image."""
+"""Exercise both distributed A4 masters, including raster-only phone-like scans."""
 
 import io
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import cv2
@@ -9,14 +10,21 @@ import numpy as np
 import pymupdf as pdf
 from PIL import Image
 
-from approval import queries, school_intake as intake, school_roster, subject_paper, subjects
+from approval import queries, school_intake as intake, school_roster, subjects
 from approval.db import Issue, database
 from tests.support import Fixture
 
 
-def filled(slots, *, number="2601", name="Demo Student", signed=True):
-    # Coordinates are measured independently from the distributed one-page PDF.
-    with pdf.open(subject_paper.MASTER) as doc:
+def filled(slots, *, four=False, number="2601", name="Demo Student", signed=True):
+    # Mark the real blanks at independently measured positions.
+    forms = Path(__file__).resolve().parents[1] / "approval" / "forms"
+    if four:
+        master = forms / "subject-blocks-4.pdf"
+        pitch, bubble, spacing, site_y, activity_y = 114.825, 234.5, 13.75, 227, 291
+    else:
+        master = forms / "subject-blocks.pdf"
+        pitch, bubble, spacing, site_y, activity_y = 153.1, 253.5, 15, 230, 293
+    with pdf.open(master) as doc:
         p = doc[0]
         p.insert_text((105, 164), number, fontsize=14)
         p.insert_text((213, 164), name, fontsize=14)
@@ -24,14 +32,14 @@ def filled(slots, *, number="2601", name="Demo Student", signed=True):
             p.draw_polyline([(176, 118), (183, 101), (194, 125), (204, 108), (217, 119)],
                             color=(0, 0, 0), width=1.8)
         for i, (choices, site, activity) in enumerate(slots):
-            offset = i * 153.1
+            offset = i * pitch
             for column, row, shade in choices:
-                p.draw_circle(((70, 159.2)[column], 253.5 + 15*row + offset), 3.5,
+                p.draw_circle(((70, 159.2)[column], bubble + spacing*row + offset), 3.5,
                               fill=(shade,)*3, color=None)
             if site:
-                p.insert_text((296, 230 + offset), site, fontsize=12)
+                p.insert_text((296, site_y + offset), site, fontsize=12)
             if activity:
-                p.insert_text((251, 293 + offset), activity, fontsize=12)
+                p.insert_text((251, activity_y + offset), activity, fontsize=12)
         return doc.tobytes()
 
 
@@ -126,6 +134,47 @@ class SubjectPaperTests(unittest.TestCase):
             rows = con.execute("SELECT subject,page FROM approval_lines WHERE doc=? ORDER BY id", (doc["id"],))
             self.assertEqual([tuple(r) for r in rows], [(s, j//3) for j,s in enumerate(printed)])
 
+    def test_mixed_pages_read_all_four_slots_and_skip_empty_blocks(self):
+        printed = ["수학", "과학", "역사", "한국사", "중국어", "Capstone Project",
+                   "대회준비", "토플", "SAT", "AP", "신앙", "기타"]
+        school_roster.configure({"students": {"2601": "2-1"}, "classes": {"2-1": dict.fromkeys(printed, "teacher")},
+                                 "manager": "deputy", "principal": "principal"})
+        with pdf.open() as bundle:
+            with pdf.open(stream=filled([EMPTY, EMPTY, ([(0, 1, 0)], "", "Warm up")])) as page:
+                bundle.insert_pdf(page)
+            for first in range(0, 12, 4):
+                slots = [([(j // 6, j % 6, 0)], "", "Research") for j in range(first, first + 4)]
+                with pdf.open(stream=filled(slots, four=True)) as page:
+                    bundle.insert_pdf(page)
+            doc = self.submit(bundle.tobytes())
+        with database() as con:
+            rows = con.execute("SELECT subject,page FROM approval_lines WHERE doc=? ORDER BY id", (doc["id"],))
+            self.assertEqual([tuple(r) for r in rows],
+                             [("과학", 0)] + [(subject, 1 + j // 4) for j, subject in enumerate(printed)])
+
+    def test_fourth_block_photo_corrects_only_its_own_marks_and_routes_both_lines(self):
+        scan = photographed(filled([EMPTY, EMPTY, EMPTY,
+                                    ([(0, 0, 0), (0, 1, 0)], "Science site", "Draw a graph")], four=True))
+        with patch("approval.identity.lookup", return_value=(self.student["core_student_id"], "Demo Student", "2-1")):
+            held = intake.submit(self.admin, "fourth", scan, "scan.jpg", allow_queue=True)
+            key = held["queue_id"]
+            self.assertEqual(intake.review_info(self.admin, key)["review"], ["0:3"])
+            doc = intake.review_scan(self.admin, key, {"subjects": {"0:3": "과학"}})
+        with database() as con:
+            lines = con.execute("SELECT subject,y0,y1 FROM approval_lines WHERE doc=? ORDER BY id",
+                                (doc["id"],)).fetchall()
+            self.assertEqual([line["subject"] for line in lines], ["과학", "과학"])
+            for line, y in zip(lines, [567, 631]):
+                self.assertLess(line["y0"], y / 842)
+                self.assertGreater(line["y1"], y / 842)
+            task = con.execute("SELECT uid FROM approval_tasks WHERE doc=? AND kind='subject'", (doc["id"],)).fetchone()
+            self.assertEqual(task["uid"], self.fx.users["science"]["id"])
+
+    def test_fourth_block_with_site_only_requires_an_activity(self):
+        scan = filled([EMPTY, EMPTY, EMPTY, ([(0, 0, 0)], "Math site", "")], four=True)
+        with self.assertRaisesRegex(Issue, "4번의 활동"):
+            self.submit(scan, allow_queue=True)
+
     def test_sites_stay_with_their_block_when_the_same_subject_is_repeated(self):
         raw = filled([([(0,0,0)], "First site", "First activity"),
                       ([(0,0,0)], "Second site", "Second activity")])
@@ -166,6 +215,13 @@ class SubjectPaperTests(unittest.TestCase):
         page.save(out, format="PNG")
         with self.assertRaisesRegex(Issue, "스캔"):
             self.submit(out.getvalue(), "changed.png", allow_queue=True)
+
+    def test_missing_labels_in_unused_fourth_block_cannot_fall_back_to_three(self):
+        raw = filled([([(0, 0, 0)], "", "Activity")], four=True)
+        with pdf.open(stream=raw, filetype="pdf") as doc:
+            doc[0].draw_rect((75, 571, 102, 586), fill=(1, 1, 1), color=None)
+            with self.assertRaisesRegex(Issue, "스캔"):
+                self.submit(doc.tobytes(), allow_queue=True)
 
     def test_matching_grid_with_an_erased_subject_label_is_rejected(self):
         with pdf.open(stream=filled([([(0,0,0)], "", "Activity")]), filetype="pdf") as doc:

@@ -59,3 +59,7 @@ Append milestones in chronological order. Include the date, outcome and verifica
 ## 2026-12-09 · Per-subject paper scan · 과목별 종이 기안서 스캔
 
 - Added registration and subject-bubble reading for the December 9 three-block PDF, image and scanned-PDF intake, and read-only highlighting of the selected teacher’s entries. / 12월 9일 세 칸 양식에서 표와 과목 표시를 읽어 사이트명·활동 필기를 담당 교사에게 연결한다. 스캔 PDF와 이미지 접수를 지원하며, 과목 결재 화면에 해당 필기를 강조한다.
+
+## 2026-12-10 · Three- and four-block scans · 3칸·4칸 양식 인식
+
+- Added the four-block master to form downloads and printing. A single upload can contain both layouts, with separate subject, site and activity recognition for each used block. / 4칸 양식을 다운로드와 출력에 추가했다. 3칸·4칸 양식을 한 파일로 접수해도 쪽마다 양식을 구분하고 작성한 칸별로 과목과 사이트명·활동을 연결한다.

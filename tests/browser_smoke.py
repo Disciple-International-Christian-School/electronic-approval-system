@@ -288,9 +288,10 @@ async def run():
             await logout()
             await button("기안서 제출").click()
             await expect(button("스캔 시작")).to_be_visible()
-            template = page.get_by_role("link", name="과목별 작성 양식 (PDF)")
-            res = await page.request.get(origin + await template.get_attribute("href"))
-            assert res.ok and (await res.body()).startswith(b"%PDF")
+            for name in ("3과목 양식 (PDF)", "4과목 양식 (PDF)"):
+                template = page.get_by_role("link", name=name)
+                res = await page.request.get(origin + await template.get_attribute("href"))
+                assert res.ok and (await res.body()).startswith(b"%PDF")
             await expect(button("기존 파일로 접수")).to_have_count(0)
             await page.clock.fast_forward(31000)
             await expect(button("스캔 시작")).to_have_count(0)

@@ -1,5 +1,11 @@
 # Current handoff · 현재 인수인계
 
+## 2026-12-10 · Three- and four-block intake · 3칸·4칸 양식 접수
+
+Branch `feature/three-four-subject-scans` adds the December 10 four-block master to printing and intake. Each page of a scan can use either master. The same review and teacher assignment rules apply to the fourth block. / 12월 10일 4칸 양식을 출력과 접수에 추가했다. 한 파일에 3칸·4칸 양식을 섞어도 쪽마다 구분하며 네 번째 칸도 같은 보정·교사 배정 절차를 따른다.
+
+Local checks covered all 12 choices in a mixed PDF, correction of two marks in the fourth block of a skewed JPEG, personalized PDF submission, both CLI print options and the paired lobby download links at phone and desktop widths. Next, check a handwritten fourth-block sample on the school scanner. / 혼합 PDF의 12개 선택지, 기울어진 JPEG 네 번째 칸의 중복 표시 보정, 학번·이름이 인쇄된 PDF 접수, 명령줄 양식 출력, 휴대폰·데스크톱 너비의 로비 양식 링크를 검증했다. 다음 현장 점검은 학교 스캐너에서 네 번째 칸에 손글씨를 쓴 인쇄본을 접수하는 것이다.
+
 ## 2026-12-09 · Three-block scanner · 과목별 양식 스캔
 
 [PR #6](https://github.com/Haeun-Jo-09/electronic-approval-system/pull/6) is on `main`. Branch `feature/subject-paper-scan` adds automatic intake for the December 9 A4 master. The earlier December 3 shared-description design is distinct. / PR #6 병합 후 새 브랜치에서 12월 9일 과목별 세 칸 양식을 스캔 접수에 연결했다. 12월 3일 공용 내용칸 양식과 구분한다.

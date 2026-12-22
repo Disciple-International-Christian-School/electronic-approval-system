@@ -1,5 +1,6 @@
-"""December 9 three-block paper. Coordinates are points on the distributed A4 master."""
+"""Subject-block paper scanner. Coordinates are points on the distributed A4 masters."""
 
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -11,19 +12,42 @@ from PIL import Image
 from . import school_form as form
 from .db import Issue
 
-MASTER = Path(__file__).parent / "forms" / "subject-blocks.pdf"
+FORMS = Path(__file__).parent / "forms"
+TABLE_TOP, TABLE_BOTTOM = 204.7, 664.0
+
+
+@dataclass(frozen=True)
+class Layout:
+    master: Path
+    slots: int
+    first_bubble_y: float
+    choice_spacing: float
+    first_divider_y: float
+
+    @property
+    def pitch(self):
+        return (TABLE_BOTTOM - TABLE_TOP) / self.slots
+
+    def bubble_y(self, subject_index, slot):
+        return self.first_bubble_y + slot * self.pitch + (subject_index % 6) * self.choice_spacing
+
+
+LAYOUTS = {
+    "blocks": Layout(FORMS / "subject-blocks.pdf", 3, 253.6, 15, 245.8),
+    "blocks-4": Layout(FORMS / "subject-blocks-4.pdf", 4, 234.5, 13.75, 235.2),
+}
 SIGNATURE = (151, 93, 356, 136)
 NUMBER = (100, 142, 150, 173)
 NAME = (205, 142, 357, 173)
-PITCH = 153.1
 # All center samples are 4 points wide at two pixels per point.
 _center_axis = np.arange(4 * form.SCALE) - (4 * form.SCALE - 1) / 2
 CENTER_DISK = _center_axis[:, None]**2 + _center_axis**2 <= (2 * form.SCALE - .5)**2
-CORNERS = np.float32([(59.6, 204.7), (535.8, 204.7), (535.8, 664), (59.6, 664)]) * form.SCALE
+CORNERS = np.float32([(59.6, TABLE_TOP), (535.8, TABLE_TOP),
+                      (535.8, TABLE_BOTTOM), (59.6, TABLE_BOTTOM)]) * form.SCALE
 
 
-def render(number="", name=""):
-    with pdf.open(MASTER) as doc:
+def render(number="", name="", *, layout=LAYOUTS["blocks"]):
+    with pdf.open(layout.master) as doc:
         page = doc[0]
         form.value_text(page, NUMBER, number)
         form.value_text(page, NAME, name)
@@ -37,9 +61,9 @@ def lit_gray(image):
     return cv2.divide(gray, np.maximum(background, 1), scale=255)
 
 
-@lru_cache(maxsize=1)
-def reference():
-    with pdf.open(MASTER) as doc:
+@lru_cache(maxsize=len(LAYOUTS))
+def reference(layout):
+    with pdf.open(layout.master) as doc:
         return lit_gray(form.page_image(doc[0]))
 
 
@@ -54,21 +78,22 @@ def match_score(gray, box, patch):
     return cv2.matchTemplate(search, patch, cv2.TM_CCOEFF_NORMED).max()
 
 
-def name_prefix(subject_index, slot):
+def name_prefix(layout, subject_index, slot):
     x = (76, 166)[subject_index // 6]
-    y = 249 + slot * PITCH + 15 * (subject_index % 6)
+    y = layout.bubble_y(subject_index, slot) - 4.6
     return (x, y, x + 16, y + 10)
 
 
-def matches_print(gray):
+def matches_print(gray, layout):
+    master = reference(layout)
     # The fixed text is the version identifier. The bubbles themselves can contain pen.
     for box in [(65, 187, 240, 198), (68, 151, 89, 165)]:
-        if match_score(gray, box, region(reference(), box)) < .55:
+        if match_score(gray, box, region(master, box)) < .55:
             return False
-    prefixes = [region(reference(), name_prefix(j, 0)) for j in range(12)]
-    for slot in range(3):
+    prefixes = [region(master, name_prefix(layout, j, 0)) for j in range(12)]
+    for slot in range(layout.slots):
         for j in range(12):
-            box = name_prefix(j, slot)
+            box = name_prefix(layout, j, slot)
             scores = [match_score(gray, box, patch) for patch in prefixes]
             # Similar names such as 수학 and 과학 can pass an absolute threshold
             # even after being swapped. Also require the expected label to win.
@@ -79,7 +104,7 @@ def matches_print(gray):
             # Skip the write-in parentheses after 기타.
             width = {5: 70, 11: 17}.get(j, 36)
             whole = (x, y, x + width, bottom)
-            if match_score(gray, whole, region(reference(), whole)) < .55:
+            if match_score(gray, whole, region(master, whole)) < .55:
                 return False
     return True
 
@@ -109,15 +134,16 @@ def align(image):
                                       borderValue=(255, 255, 255))
         aligned = Image.fromarray(aligned)
         normalized_gray = lit_gray(aligned)
-        if matches_print(normalized_gray):
-            return aligned, Image.fromarray(normalized_gray)
+        for layout in LAYOUTS.values():
+            if matches_print(normalized_gray, layout):
+                return aligned, Image.fromarray(normalized_gray), layout
     raise Issue(form.RESCAN)
 
 
-def writing(gray, box, position):
+def writing(gray, master, box, position):
     """Find individual handwritten lines, ignoring the printed labels and borders."""
     crop = region(gray, box)
-    printed = (region(reference(), box) < 226).astype(np.uint8)
+    printed = (region(master, box) < 226).astype(np.uint8)
     printed = cv2.dilate(printed, np.ones((7, 7), np.uint8))
 
     def pen_mask(cutoff):
@@ -152,17 +178,18 @@ def writing(gray, box, position):
     return lines
 
 
-def parse(gray, subjects, page_no, review, changes):
+def parse(gray, layout, subjects, page_no, review, changes):
     gray = np.asarray(gray)
+    master = reference(layout)
     blocks = []
     allowed = [s for s in form.STANDARD_SUBJECTS if s in subjects]
-    for slot in range(3):
-        dy = slot * PITCH
+    for slot in range(layout.slots):
+        dy = slot * layout.pitch
         marks = []
         unclear = False
         for j, subject in enumerate(form.STANDARD_SUBJECTS):
             x = (69.9, 159.1)[j // 6]
-            y = 253.6 + (j % 6) * 15 + dy
+            y = layout.bubble_y(j, slot)
             # Sample the center disk, excluding the printed outline even on JPEGs.
             center = region(gray, (x - 2, y - 2, x + 2, y + 2))[CENTER_DISK]
             if (center < 159).mean() >= .65:
@@ -170,8 +197,10 @@ def parse(gray, subjects, page_no, review, changes):
             elif (center < 229).mean() >= .10:
                 unclear = True
         position = f"{page_no + 1}쪽 신청 과목 {slot + 1}번"
-        site = writing(gray, (244, 208 + dy, 533, 243 + dy), position)
-        activity = writing(gray, (244, 249 + dy, 533, 355 + dy), position)
+        top = TABLE_TOP + dy
+        divider = layout.first_divider_y + dy
+        site = writing(gray, master, (244, top + 3, 533, divider - 3), position)
+        activity = writing(gray, master, (244, divider + 3, 533, top + layout.pitch - 3), position)
         if not (marks or unclear or site or activity):
             continue
         if not activity:
