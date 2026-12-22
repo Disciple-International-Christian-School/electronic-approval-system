@@ -63,3 +63,7 @@ Append milestones in chronological order. Include the date, outcome and verifica
 ## 2026-12-10 · Three- and four-block scans · 3칸·4칸 양식 인식
 
 - Added the four-block master to form downloads and printing. A single upload can contain both layouts, with separate subject, site and activity recognition for each used block. / 4칸 양식을 다운로드와 출력에 추가했다. 3칸·4칸 양식을 한 파일로 접수해도 쪽마다 양식을 구분하고 작성한 칸별로 과목과 사이트명·활동을 연결한다.
+
+## 2026-12-22 · CORE verification at intake · 접수 시 CORE 조회 검증
+
+- Invalid CORE responses now keep the scan in private verification until a retry can check the student's current class. A school-mode regression test covers a mixed three- and four-block filing, delayed routing and a single receipt after recovery. / CORE 응답 형식이 잘못되면 스캔을 비공개로 보관하고 학생의 현 학급을 다시 확인한다. 학교 모드 테스트에서 3칸·4칸 혼합 기안서가 복구 후 한 번만 접수되고 해당 학급 교사에게 배정되는지 검증했다.

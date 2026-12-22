@@ -88,3 +88,7 @@ The December 9 sheet has three independent blocks. One choice from the twelve pr
 ## 2026-12-10 · D04 four-block alternative · 4칸 양식 추가
 
 Students may use either A4 master. Intake identifies each page from its printed subject labels and uses that master’s bubble positions and writing areas for all blocks, including the fourth. / 학생은 3칸과 4칸 A4 양식 중 하나를 사용할 수 있다. 접수 시 각 쪽의 인쇄된 과목명 위치로 양식을 구분해 마지막 칸까지 해당 위치의 과목 표시·사이트명·활동 내용을 읽는다.
+
+## 2026-12-22 · D04 CORE response handling · CORE 응답 처리
+
+The lookup returns JSON `null` when no active student matches. A malformed response or a reply for a different number cannot establish that result. Keep the scan private and retry under the existing outage rule. A confirmed identity mismatch still blocks registration. / 재학생이 조회되지 않으면 단건 조회 함수가 JSON `null`을 반환한다. 응답 형식이 잘못되거나 요청한 학번과 다른 학번이 반환되면 조회 실패로 처리해 기존 장애 대응 규칙에 따라 비공개로 보관하고 다시 확인한다. 확인된 학생의 신원이 일치하지 않으면 접수를 차단한다.

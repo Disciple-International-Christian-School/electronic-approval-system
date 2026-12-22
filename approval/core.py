@@ -108,9 +108,21 @@ def roster(number):
     data = post(
         "/rest/v1/rpc/approval_lookup_student", {"p_student_no": number}, service=True
     )
-    if not isinstance(data, dict) or data.get("student_no") != number:
+    # The RPC returns JSON null for no active match. An invalid response is
+    # a service failure, so intake can retry without discarding the scan.
+    if data is None:
         return None
+    if not isinstance(data, dict) or data.get("student_no") != number:
+        raise Issue("DICS-CORE 학생 조회 응답을 확인할 수 없습니다.", 503)
+    name = data.get("name")
     room = data.get("class_label")
-    if not isinstance(room, str) or not room.strip():
-        raise Issue("DICS-Core의 현 학기 학년·반을 확인할 수 없습니다.", 503)
-    return uid(data.get("core_student_id")), str(data.get("name") or ""), room, data.get("grade"), data.get("section")
+    grade, section = data.get("grade"), data.get("section")
+    if not isinstance(name, str) or not name.strip():
+        raise Issue("DICS-CORE에서 학생 이름을 확인할 수 없습니다.", 503)
+    if (
+        not isinstance(room, str) or not room.strip()
+        or (grade is not None and (type(grade) is not int or not 1 <= grade <= 12))
+        or (section is not None and not isinstance(section, str))
+    ):
+        raise Issue("DICS-CORE의 현 학기 학년·반을 확인할 수 없습니다.", 503)
+    return uid(data.get("core_student_id")), name, room, grade, section
