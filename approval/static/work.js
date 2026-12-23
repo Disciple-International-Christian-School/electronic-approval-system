@@ -110,7 +110,7 @@ function uploadIntake() {
       h(
         "p",
         { class: "muted" },
-        "이름과 학번을 확인하고, 과목별 작성 양식은 각 칸에서 과목 하나를 칠하고 오른쪽에 사이트명과 활동을 적으세요. 학생리더의 서명을 직접 받은 뒤 양식 전체를 스캔해 주세요.",
+        "이름과 학번을 확인하세요. 3칸·4칸 양식 모두 원하는 한 칸만 작성해도 됩니다. 사용하는 칸마다 과목 하나를 칠하고 오른쪽에 사이트명과 활동을 적으세요. 학생리더의 서명을 직접 받은 뒤 양식 전체를 스캔해 주세요.",
       ),
       templateLinks(),
       field("스캔 파일 (PDF·JPG·PNG, 최대 12MB)", file), review.label,
@@ -135,7 +135,7 @@ function scannerIntake() {
   const controller = new AbortController();
   let payload, nonce, busy = false;
   const preview = h("div", {class: "scan-preview"});
-  const status = h("p", {role: "status"}, "신청할 과목을 한 칸에 하나씩 칠하고 학생리더 서명을 받은 기안서를 스캐너에 올려 주세요.");
+  const status = h("p", {role: "status"}, "한 칸만 신청해도 됩니다. 나머지는 비워 두고 학생리더 서명을 받은 기안서를 스캐너에 올려 주세요.");
   const scan = btn("스캔 시작", capture, "btn");
   const confirm = btn("확인 후 제출", submit, "btn");
   const upload = btn("기존 파일로 접수", uploadIntake);

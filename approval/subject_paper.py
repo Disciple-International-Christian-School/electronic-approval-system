@@ -217,7 +217,7 @@ def parse(gray, layout, subjects, page_no, review, changes):
                 raise Issue(f"{position}의 과목 표시 한 칸을 확인해 주세요.")
             review.append(key)
         parts = [dict(line, is_site=True) for line in site] + activity
-        blocks.append(dict(page=page_no, row=slot, subject=correction or subject, allowed=allowed,
+        blocks.append(dict(page=page_no, row=slot, slots=layout.slots, subject=correction or subject, allowed=allowed,
                            x0=parts[0]["x0"], x1=parts[0]["x1"],
                            y0=parts[0]["y0"], y1=parts[-1]["y1"], parts=parts))
     return blocks
