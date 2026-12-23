@@ -50,6 +50,20 @@ With the CLI, run `python -m approval print-form school-blocks.pdf --layout bloc
 
 Fill one circle per used block and write the activity in its right-hand area. Use the site field for the website if applicable. Scan the whole page upright and in focus as PDF, JPG or PNG. The teacher sees the site and activity in the student’s handwriting. Empty blocks are skipped. Missing, faint or multiple subject selections on a written block are held for administrator review. Missing activities or signatures require a rescan. / 사용하는 칸마다 동그라미 하나를 칠하고 오른쪽에 활동을 작성한다. 사용할 사이트가 있으면 사이트명 칸에 적는다. 종이 전체가 보이도록 정방향으로 선명하게 스캔한 PDF·JPG·PNG를 제출한다. 과목 선생님은 사이트명과 활동을 원래 필체로 확인한다. 빈칸은 건너뛰고, 작성한 칸의 과목이 누락·흐림·중복이면 관리자가 원본을 확인한다. 활동이나 서명이 빠지면 다시 스캔한다.
 
+## Offline scan rehearsal · 결재 없는 스캔 실험
+
+1. Print each [three-block](../approval/forms/subject-blocks.pdf) and [four-block](../approval/forms/subject-blocks-4.pdf) blank on A4 at actual size. Write **2601 / 가상학생 가** on both. Use a fictional signature. Fill the first math bubble on the three-block sheet and the fourth block’s science bubble on the other. Write a site and activity in each used block. / 3칸·4칸 빈 양식을 A4 실제 크기로 한 장씩 출력한다. 두 장 모두 학번 **2601**, 이름 **가상학생 가**를 쓰고 학생리더 칸에는 테스트용 서명을 한다. 3칸은 첫째 칸에 수학, 4칸은 넷째 칸에 과학을 하나씩 칠하고 해당 칸에 사이트명과 활동을 적는다.
+2. Start at 300 dpi, keeping all four edges visible. Save separate upright PDF, JPG or PNG files under 12 MiB. For an optional error test, use a third fictional sheet with **261 / 가상학생 가**. / 300dpi를 권장한다. 네 모서리를 모두 포함해 정방향으로 스캔하고 한 장씩 12MB 이하 PDF·JPG·PNG로 저장한다. 학번 누락을 재현하려면 별도 연습지에 **261 / 가상학생 가**를 쓴다.
+3. Use the Python environment and Tesseract language packs described above. Windows users can drag one file onto [check-scan.cmd](../check-scan.cmd) after the first two PowerShell setup commands. Or run the command below. No login, server, school database or CORE connection is needed. Use fictional information only. / 위에서 설명한 Python과 Tesseract 한글·영어 언어팩이 필요하다. Windows에서는 위 PowerShell 명령 중 가상환경 생성과 패키지 설치 두 줄만 실행한 뒤 스캔 파일 하나를 `check-scan.cmd` 위로 끌어 놓는다. 또는 아래 명령을 쓴다. 로그인·서버 실행·학교 DB·CORE 연결은 필요 없다. 가상 정보만 사용한다.
+
+```sh
+python -m approval check-scan scan.pdf
+```
+
+Expect a signature mark, the correct block number and subject, and a fictional roster match. The optional three-digit case should suggest 2601 when the name reads exactly. The tool uses a temporary demo database, never files or notifies, and does not grade handwriting. Record the expected and observed values for each sheet. / 서명 흔적, 칸 번호·과목, 학번·이름을 종이와 대조한다. 세 자리 실험은 이름이 정확히 읽히면 2601이 후보로 나온다. 임시 데모 DB만 사용하며 접수나 알림은 발생하지 않는다. 손글씨 내용을 채점하지 않는다. 각 장의 실제 기입값과 판독값을 함께 기록한다.
+
+For a full rehearsal, use a fresh demo server and sign in as `office`. Upload under **기안서 접수**. Review held scans in **운영 설정 → 스캔 확인 대기 → 인식 확인·보정**. Compare both fields on the paper. If a partial number has no listed candidate, look up the four digits from the paper. Never approve an unreadable or conflicting paper. / 전체 흐름을 보려면 별도 데모 서버에서 `office`로 로그인하고 기안서 접수에서 파일을 올린다. 운영 설정의 스캔 확인 대기에서 인식 확인·보정을 연다. 학번과 이름을 모두 대조한다. 학번 일부가 누락됐고 후보가 없으면 원본의 네 자리로 조회한다. 원본이 다르거나 읽히지 않으면 재스캔 처리한다. 학번을 일부러 생략한 연습지는 후보 표시까지만 확인한다.
+
 ## Production connections · 학교 환경 연결
 
 Run one persistent application instance behind an HTTPS reverse proxy, with a local private data directory and a supervised restart. Route the entire origin to the app. The request Origin must match APP_ORIGIN. The built-in worker checks the durable queue every 30 seconds while the app runs. / 상시 가동하는 학교 서버에서 HTTPS 역방향 프록시 뒤에 한 인스턴스를 운영한다. 경로 전체를 앱으로 전달하고 프록시의 요청 크기 제한을 17 MiB 이상으로 설정한다. 앱 종료 중에는 발송이 중지되며 재시작 시 대기열을 이어 처리한다.

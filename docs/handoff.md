@@ -1,5 +1,11 @@
 # Current handoff · 현재 인수인계
 
+## 2026-12-23 · Roster-assisted review · 학생 후보 확인
+
+[PR #9](https://github.com/Disciple-International-Christian-School/electronic-approval-system/pull/9) merged at `7e55d24`. Branch `codex/roster-ocr-review` adds administrator-only correction for one uncertain identity field. The existing CORE lookup remains authoritative. No CORE or teacher assignment changes. / PR #9 병합본을 기준으로 기안서에서 관리자 전용 학번·이름 보정을 추가했다. 최종 신원 확인은 기존 CORE 조회를 사용하며 CORE와 교사 배정은 변경하지 않았다.
+
+All 97 local tests and Chromium rehearsal passed. Simulated skewed JPEGs with fictional Korean text identified math in the first block and science in the fourth. A missing digit and a name typo both produced the expected candidate. Next, run the [offline rehearsal](operations.md#offline-scan-rehearsal--결재-없는-스캔-실험) using handwritten sheets. Windows drag-and-drop, the actual school scanner, live CORE accounts, teacher directory and phone notifications still need on-site checks. / 로컬 테스트 97개와 Chromium 시연을 통과했다. 가상 한글 이름을 넣고 기울인 JPEG에서 첫 칸 수학과 넷째 칸 과학을 구분했고 학번 한 자리 누락과 이름 한 글자 오류 모두 예상 후보가 나왔다. 다음은 손으로 쓴 두 양식의 오프라인 실험이다. Windows 끌어 놓기, 학교 스캐너, 실제 CORE 계정·교사 명단·휴대폰 알림은 현장 검증이 남았다.
+
 ## 2026-12-22 · CORE verification · CORE 연동 점검
 
 [PR #8](https://github.com/Disciple-International-Christian-School/electronic-approval-system/pull/8) merged into `main` at `63f2a2c`. Branch `codex/core-intake-verification` keeps malformed CORE replies in the private retry flow and adds a read-only installation check. / PR #8의 3칸·4칸 양식 인식이 기본 브랜치에 병합됐다. 이번 브랜치에서는 CORE의 잘못된 응답을 받으면 스캔을 비공개 재확인 대기 상태로 두며 읽기 전용 설치 점검을 추가했다.

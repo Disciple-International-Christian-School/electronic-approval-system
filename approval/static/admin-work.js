@@ -5,6 +5,7 @@ import {
 const queueReasons = {
   core: "학생 정보 확인 대기",
   review: "스캔 인식 확인 대기",
+  identity: "학번·이름 확인 대기",
   rescan: "재스캔 필요",
 };
 const roleNames = { subject: "과목 선생님", manager: "담당 선생님", principal: "교장 선생님" };
@@ -63,6 +64,50 @@ function rescan(entry, reload) {
   }));
 }
 
+function studentReview(info, path) {
+  const candidates = new Map();
+  const select = h("select", {required: true}, opt("", "원본과 대조한 후 선택하세요"));
+  const confirmed = input("checkbox", {required: true});
+  function add(item) {
+    candidates.set(item.version, item);
+    if (!Array.from(select.options).some(o => o.value === item.version))
+      select.append(opt(item.version, item.number + " · " + item.name));
+  }
+  info.candidates.forEach(add);
+  select.onchange = () => { confirmed.checked = false; };
+  const number = input("text", {inputmode: "numeric", maxlength: 4, placeholder: "학번 4자리"});
+  const status = h("small", {role: "status"});
+  const search = btn("학번 조회", async () => {
+    search.disabled = true;
+    number.disabled = select.disabled = confirmed.disabled = true;
+    status.textContent = "명단 확인 중…";
+    select.value = "";
+    confirmed.checked = false;
+    try {
+      const item = await api(path, {op: "find_student", number: number.value.trim()});
+      add(item);
+      select.value = item.version;
+      status.textContent = "조회한 학생을 원본과 대조해 주세요.";
+    } catch (e) {
+      status.textContent = e.message;
+    } finally {
+      number.disabled = select.disabled = confirmed.disabled = false;
+      search.disabled = false;
+    }
+  });
+  number.oninput = () => { select.value = ""; confirmed.checked = false; status.textContent = ""; };
+  number.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); search.click(); } };
+  const panel = h("div", {class: "stack"},
+    h("b", {}, (info.field === "number" ? "학번" : "이름") + " 판독 확인"),
+    h("p", {}, "스캔에서 읽은 값 · " + info.number + " / " + info.name),
+    info.search ? [h("small", {}, "후보에 없으면 원본에 적힌 학번으로 조회하세요. 이름도 일치해야 합니다."),
+      field("원본 학번", number), search, status] : null,
+    field("학생 후보", select),
+    h("label", {class: "inlinefield"}, confirmed, "원본의 학번과 이름이 선택한 학생과 일치합니다."),
+    h("small", {}, "다르거나 읽기 어려우면 닫고 재스캔 처리하세요."));
+  return {panel, choice: () => candidates.get(select.value)};
+}
+
 async function reviewScan(entry, reload) {
   const path = "/api/admin/queue/" + entry.id;
   const session = S.user;
@@ -74,6 +119,7 @@ async function reviewScan(entry, reload) {
     const load = () => { reader.src = path + "/page.png?page=" + page.value; };
     page.onchange = load;
     load();
+    const student = data.identity && studentReview(data.identity, path);
     const corrections = new Map();
     const rows = data.lines.map(line => {
       const key = line.page + ":" + line.row;
@@ -90,11 +136,11 @@ async function reviewScan(entry, reload) {
     const signature = input("checkbox", {required: true});
     const needsSignature = data.review.includes("signature");
     const form = actionForm([
-      field("원본 페이지", page), reader, ...rows,
+      field("원본 페이지", page), reader, student?.panel, ...rows,
       needsSignature ? h("label", {class: "inlinefield"}, signature, "원본에서 학생리더 서명을 확인했습니다.") : null,
     ], "확인 후 결재 시작", async () => {
       const subjects = Object.fromEntries([...corrections].map(([key, select]) => [key, select.value]));
-      const receipt = await api(path, {subjects, signature: needsSignature && signature.checked});
+      const receipt = await api(path, {subjects, student: student?.choice(), signature: needsSignature && signature.checked});
       close();
       await reload();
       notify(receipt.code ? "접수번호 " + receipt.code : "스캔 검토를 완료했어요.");
@@ -107,7 +153,7 @@ export function schoolSettings(config, section, reload) {
   const queue = config.scan_queue.map(entry =>
     h("div", {class: "listline"}, h("b", {}, entry.title), h("small", {class: "stage-name"},
       "#" + entry.id + " · " + queueReasons[entry.reason] + " · " + fmt(entry.created)),
-      entry.reason === "review" ? btn("인식 확인·보정", () => reviewScan(entry, reload)) : null,
+      ["review", "identity"].includes(entry.reason) ? btn("인식 확인·보정", () => reviewScan(entry, reload)) : null,
       entry.reason !== "core" ? btn("재스캔 처리", () => rescan(entry, reload)) : null));
   const paired = S.config.kiosk === true;
   const kiosk = btn(paired ? "로비 스캐너 등록 해제" : "이 브라우저를 로비 스캐너로 등록", () => {

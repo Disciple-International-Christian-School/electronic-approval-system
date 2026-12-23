@@ -3,7 +3,7 @@
 from pathlib import Path
 import pymupdf as pdf
 
-from . import flow, identity, scans, school_form as form, school_roster, subject_paper
+from . import flow, identity, scan_match, scans, school_form as form, school_roster, subject_paper
 from .db import Issue, database, now, record, required
 
 
@@ -66,7 +66,7 @@ def submit(user, nonce, content, filename, token=None, *, allow_queue=False, que
                     raise Issue("다른 파일에 사용한 접수 식별값입니다. 다시 선택해 주세요.", 409)
                 if waiting["status"] == "closed":
                     raise Issue("검토가 종료되었습니다. 다시 스캔해 주세요.", 409)
-                return {"verification": waiting["reason"], "queue_id": waiting["id"]}
+                return {"verification": public_reason(waiting["reason"]), "queue_id": waiting["id"]}
         config = school_roster.read(con)
     student = user["role"] == "student"
     hint = user["login"] if student else None
@@ -78,25 +78,23 @@ def submit(user, nonce, content, filename, token=None, *, allow_queue=False, que
     )
     if any(key not in {f'{line["page"]}:{line["row"]}' for line in lines} for key in changes):
         raise Issue("원본에 있는 활동 줄만 보정할 수 있습니다.")
-    number = fields[0][0]
-    if (student and number != hint) or any(n != number for n, _, _ in fields):
-        raise Issue("기안서와 학생의 학번을 확인하고 종이를 다시 스캔해 주세요.")
+    choice = (corrections or {}).get("student")
     try:
-        profile = ((user["core_student_id"], user["label"]) if student and identity.demo()
-                   else identity.lookup(number))
+        match = scan_match.resolve(user, fields, allow_queue, choice["number"] if choice else None)
     except Issue as exc:
         if exc.status != 503 or not allow_queue:
             raise
         if corrections:
             raise Issue("DICS-Core 연결이 복구된 뒤 다시 확인해 주세요.", 503)
         return defer(user, nonce, filename, digest, content, "core", queued, manual_review)
-    if student and profile and user["core_student_id"] != profile[0]:
-        raise Issue("스캔과 로그인한 학생의 정보가 일치하지 않습니다.", 403)
-    if not profile or not profile[0]:
-        raise Issue("학교 명단에서 학번을 확인할 수 없습니다. 종이를 확인하고 다시 스캔해 주세요.")
-    for _, region, field in fields:
-        form.check_name(region, profile[1], field)
     check_session()
+    if match.correction or choice:
+        if corrections is None:
+            return defer(user, nonce, filename, digest, content, "identity", queued)
+        if not queued or not actor or actor["role"] != "admin":
+            raise Issue("관리자 권한이 필요합니다.", 403)
+        match.confirm(queued, choice)
+    number, profile = match.number, match.profile
     if review or (manual_review and not corrections):
         if corrections:
             raise Issue("불확실한 서명과 활동별 과목을 모두 확인해 주세요.")
@@ -140,8 +138,13 @@ def submit(user, nonce, content, filename, token=None, *, allow_queue=False, que
         if actor:
             flow.log(con, doc, "scan_correct", actor["id"])
             record(con, actor["id"], "scan_correct", {"doc": doc["id"], "subjects": changes,
-                                                      "signature_confirmed": corrections.get("signature") is True})
+                                                      "signature_confirmed": corrections.get("signature") is True,
+                                                      "identity_field": match.correction})
         return doc
+
+
+def public_reason(reason):
+    return "review" if reason == "identity" else reason
 
 
 def defer(user, nonce, filename, digest, content, reason, queued, manual_review=False):
@@ -158,7 +161,7 @@ def defer(user, nonce, filename, digest, content, reason, queued, manual_review=
             if row["digest"] != digest or row["title"] != filename:
                 raise Issue("다른 파일에 사용한 접수 식별값입니다.", 409)
             queued, reason = row["id"], row["reason"]
-    return {"verification": reason, "queue_id": queued}
+    return {"verification": public_reason(reason), "queue_id": queued}
 
 
 def queue_entry(queue_id):
@@ -196,14 +199,20 @@ def review_info(user, key):
     if user["role"] != "admin":
         raise Issue("관리자 권한이 필요합니다.", 403)
     row, config = queue_entry(key)
-    if row["reason"] != "review":
+    if row["reason"] not in ("review", "identity"):
         raise Issue("인식 보정 대기 상태가 아닙니다.", 409)
     review = []
-    body, _, lines, _ = form.read_scan(row["raw"], row["title"], config["subjects"],
+    body, _, lines, fields = form.read_scan(row["raw"], row["title"], config["subjects"],
                                      row["login"] if row["role"] == "student" else None, review)
     with pdf.open(stream=body, filetype="pdf") as doc:
         pages = len(doc)
-    return {"title": row["title"], "pages": pages, "lines": lines, "review": review}
+    result = {"title": row["title"], "pages": pages, "lines": lines, "review": review}
+    if row["reason"] == "identity":
+        match = scan_match.resolve(queued_user(row), fields, True)
+        if not match.correction:
+            raise Issue("학생 정보가 달라졌습니다. 다시 스캔해 주세요.", 409)
+        result["identity"] = match.suggestions(key, fields[0][0])
+    return result
 
 
 def review_page(user, key, page):
@@ -228,11 +237,26 @@ def review_scan(user, key, data):
     choices = data.get("subjects", {})
     if not isinstance(choices, dict) or len(choices) > 96 or any(not isinstance(v, str) for v in choices.values()):
         raise Issue("보정할 과목을 확인해 주세요.")
-    row, _ = queue_entry(key)
-    if row["reason"] != "review":
+    row, config = queue_entry(key)
+    if row["reason"] not in ("review", "identity"):
         raise Issue("인식 보정 대기 상태가 아닙니다.", 409)
+    choice = data.get("student")
+    if data.get("op") == "find_student":
+        if row["reason"] != "identity" or row["role"] != "admin":
+            raise Issue("학번 검색 대상이 아닙니다.")
+        number = identity.student_number(data.get("number"))
+        _, _, _, fields = form.read_scan(row["raw"], row["title"], config["subjects"], None, [])
+        match = scan_match.resolve(queued_user(row), fields, True, number)
+        if match.correction != "number":
+            raise Issue("원본 학번을 변경할 수 없습니다.")
+        return scan_match.candidate(key, number, match.profile)
+    if row["reason"] == "identity":
+        if not isinstance(choice, dict) or not isinstance(choice.get("number"), str):
+            raise Issue("원본과 일치하는 학생을 선택해 주세요.")
+    elif choice is not None:
+        raise Issue("학생 보정 대상이 아닙니다.")
     return submit(queued_user(row), row["nonce"], row["raw"], row["title"],
-                  allow_queue=True, queued=key, corrections={"subjects": choices, "signature": data.get("signature")},
+                  allow_queue=True, queued=key, corrections={"subjects": choices, "signature": data.get("signature"), "student": choice},
                   actor=user)
 
 

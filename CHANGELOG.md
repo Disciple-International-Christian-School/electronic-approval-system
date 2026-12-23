@@ -68,3 +68,7 @@ Append milestones in chronological order. Include the date, outcome and verifica
 
 - Invalid CORE responses now keep the scan in private verification until a retry can check the student's current class. A school-mode regression test covers a mixed three- and four-block filing, delayed routing and a single receipt after recovery. / CORE 응답 형식이 잘못되면 스캔을 비공개로 보관하고 학생의 현 학급을 다시 확인한다. 학교 모드 테스트에서 3칸·4칸 혼합 기안서가 복구 후 한 번만 접수되고 해당 학급 교사에게 배정되는지 검증했다.
 - Added a [read-only check](docs/core-readiness.sql) for installed CORE functions and role grants. / 학생 정보를 조회하지 않고 CORE 함수 설치 여부와 실행 권한을 확인하는 읽기 전용 점검 파일을 추가했다.
+
+## 2026-12-23 · Roster-assisted scan review · 명부 기반 스캔 보정
+
+Added private administrator review of a single uncertain number or name, revalidation against the existing lookup, and a fictional offline scan check for both A4 layouts. / 학번 또는 이름 한 항목이 불확실할 때 관리자가 비공개로 원본과 대조하고 기존 조회 기능으로 재검증한다. 두 A4 양식 모두 가상 명부로 접수 없이 실험할 수 있다.

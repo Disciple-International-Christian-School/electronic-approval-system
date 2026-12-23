@@ -213,28 +213,24 @@ def _typed_matches(image, field, expected):
     return True
 
 
-def number_from_page(gray, expected=None, field=NUMBER):
+def number_from_page(gray, expected=None, field=NUMBER, *, partial=False):
     region = _region(gray, field)
     if expected and _typed_matches(region, field, expected):
         return expected
     value = _field_ocr(region, "eng", True)
-    if not re.fullmatch(r"[0-9]{4}", value):
+    if not re.fullmatch(r"[0-9]{3,4}" if partial else r"[0-9]{4}", value):
         raise Issue("학번을 판독할 수 없습니다. 종이의 학번을 확인하고 다시 스캔해 주세요.")
     return value
 
 
-def check_name(region, expected, field=NAME):
-    if not expected or not expected.strip():
-        raise Issue("학생 명단의 이름을 확인할 수 없습니다.")
-    if _typed_matches(region, field, expected):
-        return
-    observed = _field_ocr(region, os.getenv("DICS_OCR_LANG", "kor+eng"))
+def read_name(region, expected=None, field=NAME):
+    if expected and _typed_matches(region, field, expected):
+        return expected
+    return _field_ocr(region, os.getenv("DICS_OCR_LANG", "kor+eng"))
 
-    def comparable(s):
-        return "".join(unicodedata.normalize("NFKC", s).split()).casefold()
 
-    if comparable(expected) != comparable(observed):
-        raise Issue("학생 이름과 학번이 명단과 일치하는지 확인하고 종이를 다시 스캔해 주세요.")
+def comparable(s):
+    return "".join(unicodedata.normalize("NFKC", s).split()).casefold()
 
 
 def signature_present(region):
@@ -376,7 +372,7 @@ def read_scan(content, filename, subjects, student_hint, review=None, changes=No
                     raise Issue("학생리더의 서명이 없거나 흐립니다. 종이 서명을 확인하고 다시 스캔해 주세요.")
                 if not verified:
                     review.append("signature")
-            number = number_from_page(gray, student_hint, number_box)
+            number = number_from_page(gray, student_hint, number_box, partial=review is not None and len(scanned) == 1)
             identity_fields.append((number, _region(gray, name_box), name_box))
             lines.extend(page_lines)
             encoded = io.BytesIO()
