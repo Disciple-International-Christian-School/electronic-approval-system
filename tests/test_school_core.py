@@ -46,11 +46,11 @@ class SchoolCore(unittest.TestCase):
     def signed_scan(self):
         with pdf.open() as bundle:
             # First slot on the three-block sheet, last slot on the four-block sheet.
-            for layout, y, activity_y in [("blocks", 253.5, 298), ("blocks-4", 592.75, 637)]:
+            for layout, y, activity_y in [("blocks", 307.5, 352), ("blocks-4", 646.75, 691)]:
                 raw = school_intake.template(self.user, layout)
                 with pdf.open(stream=raw, filetype="pdf") as doc:
                     page = doc[0]
-                    page.draw_polyline([(173, 121), (182, 103), (195, 121), (208, 108)], width=2)
+                    page.draw_polyline([(173, 175), (182, 157), (195, 175), (208, 162)], width=2)
                     page.draw_circle((70, y), 3.6, color=None, fill=(0, 0, 0))
                     page.insert_text((252, activity_y), "Fictional activity")
                     bundle.insert_pdf(doc)

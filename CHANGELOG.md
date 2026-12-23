@@ -76,3 +76,7 @@ Added private administrator review of a single uncertain number or name, revalid
 ## 2026-12-23 · Teacher signatures and paper copies · 과목 교사 서명과 대면 결재용 출력
 
 Both forms now include indexed teacher cells. Added single-block coverage for all seven positions, teacher self-registration, decision-time signature snapshots, and private printing for active and rejected scans. / 두 양식에 신청 번호별 교사 결재란을 추가했다. 일곱 위치의 단일 신청을 검증하고, 교사 본인 서명 등록, 승인 시점 서명 보존, 결재 중·반려 건을 포함한 비공개 인쇄를 지원한다.
+
+## 2026-12-23 · Original approval layout · 원본 결재란 복원
+
+Restored the upper-right approval box, sized subject columns to each page’s actual requests and added fixed coordinator and principal signatures with separate approval checks. / 원본의 오른쪽 위 결재란을 복원했다. 각 쪽의 신청 과목에 맞춰 과목담당 칸 수를 조정하며 담당교사와 교장 서명을 각 결재에 맞게 표시한다.

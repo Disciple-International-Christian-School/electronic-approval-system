@@ -368,7 +368,7 @@ export function displaySchool(doc, epoch, openDocument, newScan, carried) {
   }
   if (["pending", "approved", "rejected"].includes(doc.status)) {
     progress.append(printButton(doc),
-      h("small", {}, "승인 당시 등록한 서명이 인쇄됩니다. 대기·거절된 과목은 서명란이 비어 있습니다. 종이 서명으로 온라인 상태가 바뀌지는 않습니다."));
+      h("small", {}, "신청 과목별로 과목담당 칸이 생기며 담당교사·교장 칸은 각 한 칸입니다. 승인 당시 등록한 서명만 인쇄됩니다. 종이 서명으로 온라인 상태가 바뀌지는 않습니다."));
   }
   if (doc.status === "approved" && S.user.role !== "student") {
     progress.append(h("a",{class:"formlink",href:"/api/docs/"+doc.id+"/print.pdf",

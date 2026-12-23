@@ -26,13 +26,13 @@ def filled(slots, *, four=False, number="2601", name="Demo Student", signed=True
         pitch, bubble, spacing, site_y, activity_y = 153.1, 253.5, 15, 230, 293
     with pdf.open(master) as doc:
         p = doc[0]
-        p.insert_text((105, 164), number, fontsize=14)
-        p.insert_text((213, 164), name, fontsize=14)
+        p.insert_text((105, 218), number, fontsize=14)
+        p.insert_text((213, 218), name, fontsize=14)
         if signed:
-            p.draw_polyline([(176, 118), (183, 101), (194, 125), (204, 108), (217, 119)],
+            p.draw_polyline([(176, 172), (183, 155), (194, 179), (204, 162), (217, 173)],
                             color=(0, 0, 0), width=1.8)
         for i, (choices, site, activity) in enumerate(slots):
-            offset = i * pitch
+            offset = 54 + i * pitch
             for column, row, shade in choices:
                 p.draw_circle(((70, 159.2)[column], bubble + spacing*row + offset), 3.5,
                               fill=(shade,)*3, color=None)
@@ -207,7 +207,7 @@ class SubjectPaperTests(unittest.TestCase):
         with pdf.open(stream=filled([([(0,0,0)], "", "Activity")]), filetype="pdf") as doc:
             pix = doc[0].get_pixmap(matrix=pdf.Matrix(2, 2), colorspace=pdf.csGRAY)
         page = Image.frombytes("L", (pix.width, pix.height), pix.samples)
-        math_box, science_box = (151, 494, 216, 520), (151, 524, 216, 550)
+        math_box, science_box = (151, 602, 216, 628), (151, 632, 216, 658)
         math, science = page.crop(math_box), page.crop(science_box)
         page.paste(science, math_box)
         page.paste(math, science_box)
@@ -219,12 +219,12 @@ class SubjectPaperTests(unittest.TestCase):
     def test_missing_labels_in_unused_fourth_block_cannot_fall_back_to_three(self):
         raw = filled([([(0, 0, 0)], "", "Activity")], four=True)
         with pdf.open(stream=raw, filetype="pdf") as doc:
-            doc[0].draw_rect((75, 571, 102, 586), fill=(1, 1, 1), color=None)
+            doc[0].draw_rect((75, 625, 102, 640), fill=(1, 1, 1), color=None)
             with self.assertRaisesRegex(Issue, "스캔"):
                 self.submit(doc.tobytes(), allow_queue=True)
 
     def test_matching_grid_with_an_erased_subject_label_is_rejected(self):
         with pdf.open(stream=filled([([(0,0,0)], "", "Activity")]), filetype="pdf") as doc:
-            doc[0].draw_rect((75,248,100,261), fill=(1,1,1), color=None)
+            doc[0].draw_rect((75,302,100,315), fill=(1,1,1), color=None)
             with self.assertRaisesRegex(Issue, "스캔"):
                 self.submit(doc.tobytes(), allow_queue=True)

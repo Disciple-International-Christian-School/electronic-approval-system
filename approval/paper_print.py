@@ -23,48 +23,69 @@ def label(page, x0, x1, y, value, size=9, color=DARK, center=True):
     page.insert_text((x, y), value, fontname=face, fontsize=size, color=color)
 
 
-def grid(page, cells, tasks=None, top=687):
-    """A cell keeps its physical block index even when earlier blocks are blank."""
-    width = (RIGHT-LEFT)/len(cells)
-    bottom = top + 60
-    page.draw_rect((LEFT, top, RIGHT, top+17), color=None, fill=(.94,.95,.95))
-    page.draw_rect((LEFT, top, RIGHT, bottom), color=DARK, width=.65)
-    page.draw_line((LEFT, top+17), (RIGHT, top+17), color=DARK, width=.45)
-    for i, subject in enumerate(cells):
-        left, right = LEFT+i*width, LEFT+(i+1)*width
-        if i:
-            page.draw_line((left, top), (left, bottom), color=DARK, width=.45)
-        if tasks is None:
-            label(page, left, right, top+12, f"{i+1}번 과목 교사")
-            continue
-        if not subject:
-            label(page, left, right, top+12, f"{i+1}번  미신청", color=(.40,.43,.44))
-            page.draw_line((left+4,bottom-3),(right-4,top+20), color=(.75,)*3, width=.5)
-            continue
-        t = tasks[subject]
-        signed = t["state"] == "approved" and t["action"] == "approve"
-        state = "승인" if signed else "거절" if t["state"] == "rejected" else "대기"
-        color = APPROVED if signed else RED if state == "거절" else DARK
-        label(page, left+2, right-2, top+12, f"{i+1}번 {subject} · 온라인 {state}", 8.5, color)
-        if not signed:
-            continue
-        if t["ink"]:
-            page.insert_image((left+8, top+19, right-8, bottom-13), stream=t["ink"])
+TOP, BOTTOM, CELL, SIDE = 65, 129, 62, 23
+ROLES = ("담당교사", "교 장")
+
+
+def title(page):
+    for x, word in ((222, "컴퓨터"), (278, "사용"), (317, "기안서")):
+        page.insert_text((x, 46), word, fontname="korea", fontsize=17, render_mode=2,
+                         border_width=.018, color=DARK, fill=DARK)
+    page.draw_line((222,50), (368,50), color=DARK, width=.8)
+
+
+def grid(page, headings, decisions=None, top=TOP):
+    """Traditional right-aligned approval box. The last two stages are fixed."""
+    bottom = top + BOTTOM - TOP
+    left = RIGHT - SIDE - len(headings)*CELL
+    page.draw_rect((left,top,RIGHT,bottom), color=DARK, width=.65)
+    divider = top + (24 if decisions is not None else 18)
+    page.draw_line((left+SIDE, divider), (RIGHT, divider), color=DARK, width=.5)
+    for char, y in zip("결재", (top+21, bottom-14)):
+        label(page, left, left+SIDE, y, char, 10)
+    for i, text in enumerate(headings):
+        x = left + SIDE + i*CELL
+        page.draw_line((x,top), (x,bottom), color=DARK, width=.5)
+        if decisions is not None and decisions[i]["kind"] == "subject":
+            label(page, x+1, x+CELL-1, top+10, "과목담당", 8.5)
+            label(page, x+2, x+CELL-2, top+20, text, 7.8)
         else:
-            label(page, left, right, top+36, "전자 승인", 10, APPROVED)
-        date = datetime.fromtimestamp(t["finished"], school_admin.SEOUL).strftime("%Y.%m.%d")
-        label(page, left+2, right-2, bottom-4, t["signer"] + "  " + date, 8, APPROVED)
+            label(page, x+1, x+CELL-1, (top+divider)/2+3.5, text, 9.4)
+        if decisions is None:
+            continue
+        task = decisions[i]
+        if task["state"] != "approved" or task["action"] != "approve":
+            continue
+        if task["ink"]:
+            page.insert_image((x+4,divider+3,x+CELL-4,bottom-13), stream=task["ink"])
+        else:
+            label(page, x, x+CELL, top+41, "전자 승인", 8.7, APPROVED)
+        date = datetime.fromtimestamp(task["finished"], school_admin.SEOUL).strftime("%m.%d")
+        label(page, x+1, x+CELL-1, bottom-5, task["signer"] + " " + date, 7.2, APPROVED)
 
 
-def blank_footer(page, slots):
-    label(page, LEFT, RIGHT, 681, "과목 교사 결재", 10, center=False)
-    grid(page, [None]*slots)
-    for i, line in enumerate((
-        "신청할 칸만 작성하고 나머지는 비워 두세요. 사용 희망일 하루 전까지 학생리더 서명을 받아 제출합니다.",
-        "각 과목 선생님은 해당 번호의 칸에 결재합니다. 온라인 거절 과목의 전산 재신청은 새 기안서로 합니다.",
-        "담당 선생님과 교장 선생님의 최종 승인을 받은 활동과 사이트만 최종 승인 시각부터 7일간 사용할 수 있습니다.",
-    )):
-        label(page, LEFT, RIGHT, 763+i*12, line, 8.1, center=False)
+def blank_header(page, count):
+    title(page)
+    grid(page, [f"과목담당 {i+1}" for i in range(count)] + list(ROLES))
+
+
+def approval_grid(page, cells, tasks):
+    # One school decision per subject, even for repeated activities and gaps.
+    numbers = {}
+    for index, subject in enumerate(cells, 1):
+        if subject:
+            numbers.setdefault(subject, []).append(str(index))
+    names = list(numbers)
+    # The older numbered layout supports eight distinct subjects per page.
+    chunks = [names[i:i+4] for i in range(0, len(names), 4)] or [[]]
+    for j, group in enumerate(chunks):
+        headings = [",".join(numbers[name]) + "번 " + name for name in group]
+        decisions = [tasks[("subject", name)] for name in group]
+        if j == len(chunks)-1:
+            headings.extend(ROLES)
+            decisions.extend([tasks[("manager", "")], tasks[("principal", "")]])
+        grid(page, headings, decisions, TOP + 70*j)
+    return names, 70*(len(chunks)-1)
 
 
 def page_cells(page, blocks, lines):
@@ -101,29 +122,31 @@ def compose(body, doc, blocks, lines, tasks, images):
         for index, original in enumerate(src):
             cells, fixed = page_cells(original, [b for b in blocks if b["page"] == index],
                                       [line for line in lines if line["page"] == index])
-            # A numbered sheet has at most eight subject options.
-            groups = [cells[i:i+4] for i in range(0, len(cells), 4)]
-            offset = max(0, len(groups)-1)*65
             with pdf.open() as sheet:
                 p = sheet.new_page(width=595, height=842)
+                title(p)
+                names, offset = approval_grid(p, cells, tasks)
                 if fixed:
-                    # Rebuild the whole signature area from decisions, never from scanned ink.
-                    area = pdf.Rect(0, 0, 595, 667)
-                    p.show_pdf_page(area, src, index, clip=area)
+                    # Both older and newer A4 forms share the same normalized body.
+                    # Replace all teacher cells. Keep the handwritten leader signature.
+                    area = pdf.Rect(0, 87, 595, 667)
+                    p.show_pdf_page(area + (0,54,0,54), src, index, clip=area)
                 else:
-                    p.show_pdf_page(pdf.Rect(0, 6, 595, 661-offset), src, index)
-                label(p, LEFT, 290, 681-offset, "과목 교사 결재   /   " + state, 10, center=False)
-                label(p, 301, RIGHT, 681-offset, f'{doc["code"]}   |   {when} KST   |   {index+1}/{len(src)}', 9)
-                for j, group in enumerate(groups):
-                    grid(p, group, tasks, 687-offset+65*j)
-                note = ("최종 승인본  ·  취소선과 거절된 과목은 사용 대상에서 제외됩니다."
-                        if doc["status"] == "approved" else "대면 결재용  ·  사용 허가서가 아닙니다.")
-                label(p, LEFT, RIGHT, 766, note, 10, APPROVED if doc["status"] == "approved" else RED)
-                label(p, LEFT, RIGHT, 782, "종이 서명은 온라인 결재 상태를 바꾸지 않습니다. 사용 전 최종 승인과 기한을 확인하세요.", 8.6)
-                label(p, LEFT, RIGHT, 798, doc["stage_summary"], 8.5)
-                if doc.get("expires_at"):
+                    p.show_pdf_page(pdf.Rect(0, 140+offset, 595, 721), src, index)
+                label(p, LEFT, 273, 741, state, 10, center=False)
+                label(p, 283, RIGHT, 741, f'{doc["code"]}   |   {when} KST   |   {index+1}/{len(src)}', 9)
+                p.draw_line((LEFT,748), (RIGHT,748), color=DARK, width=.5)
+                statuses = {"approved":"승인", "pending":"대기", "blocked":"미진행", "rejected":"거절"}
+                summary = [name+" "+statuses[tasks[("subject",name)]["state"]] for name in names]
+                for kind, role in (("manager","담당교사"), ("principal","교장")):
+                    summary.append(role+" "+statuses[tasks[(kind,"")]["state"]])
+                label(p, LEFT, RIGHT, 764, " / ".join(summary), 8.6, center=False)
+                if doc["status"] == "approved":
                     expiry = datetime.fromtimestamp(doc["expires_at"], school_admin.SEOUL).strftime("%Y.%m.%d %H:%M")
-                    label(p, LEFT, RIGHT, 814, "사용 기한  " + expiry + " (한국 시간)", 9)
+                    label(p, LEFT, RIGHT, 784, "사용 기한  " + expiry + " (한국 시간) · 취소선과 거절된 과목은 제외", 9, APPROVED, False)
+                else:
+                    label(p, LEFT, RIGHT, 784, "대면 결재용 · 사용 허가서가 아닙니다.", 9.5, RED, False)
+                label(p, LEFT, RIGHT, 800, "종이 서명은 온라인 결재 상태를 바꾸지 않습니다. 사용 전 최종 승인과 기한을 확인하세요.", 8.6, center=False)
                 # Flatten to a single page image. Do not distribute reusable signature objects.
                 pix = p.get_pixmap(matrix=pdf.Matrix(3,3), alpha=False)
                 jpg = pix.tobytes("jpeg", jpg_quality=93)
@@ -148,25 +171,14 @@ def paper_file(user, doc_id, images=False):
         blocks = rows(con, "SELECT * FROM paper_blocks WHERE doc=? ORDER BY page,slot", (doc_id,))
         lines = rows(con, "SELECT * FROM approval_lines WHERE doc=? ORDER BY id", (doc_id,))
         marks = subjects.committed_marks(con, doc_id)
-        stages = rows(con, """SELECT t.kind,t.state,u.label,t.finished FROM approval_tasks t
-                           JOIN users u ON u.id=t.uid WHERE t.doc=? AND t.kind!='subject' ORDER BY t.id""", (doc_id,))
-        summary = []
-        for stage in stages:
-            title = "담당" if stage["kind"] == "manager" else "교장"
-            status = {"blocked":"미진행","pending":"대기","approved":"승인","rejected":"거절"}[stage["state"]]
-            if stage["finished"]:
-                date = datetime.fromtimestamp(stage["finished"], school_admin.SEOUL).strftime("%m.%d")
-                status += " " + stage["label"] + " " + date
-            summary.append(title + " " + status)
-        doc["stage_summary"] = "  /  ".join(summary)
-        decisions = rows(con, """SELECT t.subject,t.state,t.finished,e.action,
+        decisions = rows(con, """SELECT t.kind,t.subject,t.state,t.finished,e.action,
                                   coalesce(s.signer,u.label) signer,s.ink
             FROM approval_tasks t JOIN users u ON u.id=t.uid
             LEFT JOIN events e ON e.id=t.event_id AND e.doc=t.doc AND e.actor=t.uid
             LEFT JOIN subject_signatures s ON s.event_id=e.id
-            WHERE t.doc=? AND t.kind='subject'""", (doc_id,))
+            WHERE t.doc=?""", (doc_id,))
     marked = school_reads.render_marks(body, lines, marks)
-    result = compose(marked, doc, blocks, lines, {t["subject"]: t for t in decisions}, images)
+    result = compose(marked, doc, blocks, lines, {(t["kind"], t["subject"]): t for t in decisions}, images)
     with database() as con:
         current = lifecycle(con, flow.get(con, doc_id), user)
         school_reads.access(con, current, user)

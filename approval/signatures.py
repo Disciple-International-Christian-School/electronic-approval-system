@@ -41,16 +41,17 @@ def account(user, data=None):
     uid = user["id"]
     if data is None:
         with database() as con:
-            row = con.execute("SELECT updated FROM teacher_signatures WHERE uid=?", (uid,)).fetchone()
-        return {"registered": bool(row), "updated": row[0] if row else None}
+            row = con.execute("SELECT updated,all_stages FROM teacher_signatures WHERE uid=?", (uid,)).fetchone()
+        return {"registered": bool(row), "updated": row[0] if row else None, "all_stages": bool(row and row[1])}
     if data.get("confirmed") is not True or data.get("op") not in ("save", "remove"):
         raise Issue("본인 서명의 사용 범위를 확인해 주세요.")
     ink = clean_png(data.get("ink")) if data["op"] == "save" else None
     with database(True) as con:
         if ink:
-            con.execute("""INSERT INTO teacher_signatures VALUES(?,?,?) ON CONFLICT(uid)
-                        DO UPDATE SET ink=excluded.ink,updated=excluded.updated""", (uid, ink, now()))
+            con.execute("""INSERT INTO teacher_signatures(uid,ink,updated,all_stages) VALUES(?,?,?,?)
+                        ON CONFLICT(uid) DO UPDATE SET ink=excluded.ink,updated=excluded.updated,
+                        all_stages=excluded.all_stages""", (uid, ink, now(), data.get("all_stages") is True))
         else:
             con.execute("DELETE FROM teacher_signatures WHERE uid=?", (uid,))
-        record(con, uid, "signature_" + data["op"], {})
+        record(con, uid, "signature_" + data["op"], {"all_stages": bool(ink and data.get("all_stages") is True)})
     return {"registered": bool(ink)}

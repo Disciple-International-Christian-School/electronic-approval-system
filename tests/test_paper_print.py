@@ -98,26 +98,26 @@ class PaperTests(unittest.TestCase):
         self.assertEqual(info["status"],"pending")
         with pdf.open(stream=body, filetype="pdf") as document:
             self.assertEqual(len(document),2)
-            for page, count, slot in [(document[0],3,1), (document[1],4,3)]:
+            for page, count, slot in [(document[0],4,0), (document[1],3,0)]:
                 self.assertEqual(len(page.get_images()),1)
                 self.assertGreater(self.ink(page, count, slot), 200)
-            self.assertEqual(self.ink(document[0],3,2),0)
+            self.assertEqual(self.ink(document[0],4,1),0)
         self.decide("manager", "reject")
         body, info = paper_print.paper_file(self.student,self.doc)
         self.assertEqual(info["status"],"rejected")
         with pdf.open(stream=body,filetype="pdf") as doc:
-            self.assertGreater(self.ink(doc[0],3,1),200)
+            self.assertGreater(self.ink(doc[0],4,0),200)
         self.review("reset")
         body, _ = paper_print.paper_file(self.student,self.doc)
         with pdf.open(stream=body,filetype="pdf") as doc:
-            self.assertEqual(self.ink(doc[0],3,1),0)
-            self.assertEqual(self.ink(doc[1],4,3),0)
+            self.assertEqual(self.ink(doc[0],4,0),0)
+            self.assertEqual(self.ink(doc[1],3,0),0)
         with database() as con:
             self.assertEqual(con.execute("SELECT count(*) FROM subject_signatures").fetchone()[0],1)
 
     def ink(self, page, count, slot):
-        x = paper_print.LEFT + (paper_print.RIGHT-paper_print.LEFT)*slot/count
-        crop = (x+6,709,x+(paper_print.RIGHT-paper_print.LEFT)/count-6,733)
+        x = 535.8 - 62*(count-slot)
+        crop = (x+3, 91, x+59, 116)
         pix = page.get_pixmap(matrix=pdf.Matrix(2,2), clip=crop, colorspace=pdf.csGRAY)
         return sum(v<120 for v in pix.samples)
 
@@ -130,8 +130,8 @@ class PaperTests(unittest.TestCase):
             self.assertIsNone(con.execute("SELECT ink FROM subject_signatures").fetchone()[0])
         with patch.object(paper_print, "grid", wraps=paper_print.grid) as draw:
             paper_print.paper_file(self.admin,self.doc)
-            self.assertEqual(draw.call_args.args[1], [None,None,None,"수학"])
-            self.assertIsNone(draw.call_args.args[2]["수학"]["ink"])
+            self.assertEqual(draw.call_args.args[1], ["4번 수학", "담당교사", "교 장"])
+            self.assertIsNone(draw.call_args.args[2][0]["ink"])
 
     def test_permission_withdrawal_and_concurrent_change(self):
         self.submit(filled([MATH]))
@@ -157,7 +157,7 @@ class PaperTests(unittest.TestCase):
         self.decide("principal")
         body, code = queries.final_file(self.admin,self.doc)
         with pdf.open(stream=body, filetype="pdf") as doc:
-            self.assertGreater(self.ink(doc[0],3,1),200)
+            self.assertGreater(self.ink(doc[0],3,0),200)
             self.assertIn(code,doc[-1].get_text())
         with database(True) as con:
             con.execute("UPDATE school_status SET approved_at=1 WHERE doc=?", (self.doc,))
@@ -166,10 +166,55 @@ class PaperTests(unittest.TestCase):
 
     def test_signed_scan_cannot_supply_its_own_online_ink(self):
         with pdf.open(stream=filled([MATH]),filetype="pdf") as source:
-            source[0].draw_rect((85,711,182,730),fill=(0,0,0))
+            source[0].draw_rect((212,89,264,110),fill=(0,0,0))
             self.submit(source.tobytes())
         self.decide("수학","reject")
         body, info = paper_print.paper_file(self.student,self.doc)
         self.assertEqual(info["status"], "rejected")
         with pdf.open(stream=body,filetype="pdf") as doc:
             self.assertEqual(self.ink(doc[0],3,0),0)
+
+    def test_right_aligned_cells_follow_distinct_subjects_and_fixed_roles(self):
+        names = ["수학", "과학", "역사", "한국사"]
+        keys = [("subject", name) for name in names] + [("manager",""), ("principal","")]
+        tasks = {key: {"kind":key[0], "state":"pending"} for key in keys}
+        for count in range(1, 5):
+            with self.subTest(count=count), pdf.open() as doc:
+                page = doc.new_page()
+                paper_print.approval_grid(page, names[:count], tasks)
+                self.assertEqual(len(page.search_for("과목담당")), count)
+                self.assertEqual(len(page.search_for("담당교사")), 1)
+                self.assertEqual(len(page.search_for("교 장")), 1)
+                self.assertAlmostEqual(page.get_drawings()[0]["rect"].x1,535.8,places=2)
+        with pdf.open() as doc:
+            page = doc.new_page()
+            paper_print.approval_grid(page, [None,"수학",None,"수학"], tasks)
+            self.assertEqual(len(page.search_for("과목담당")), 1)
+            self.assertIn("2,4번", page.get_text())
+
+    def test_stage_ink_depends_on_consent_and_current_approval(self):
+        self.submit(filled([EMPTY,MATH]))
+        for login in ("deputy","principal"):
+            signatures.account(self.users[login], dict(signature(), all_stages=True))
+        self.decide("수학")
+        self.decide("manager")
+        body, _ = paper_print.paper_file(self.student,self.doc)
+        with pdf.open(stream=body,filetype="pdf") as doc:
+            self.assertGreater(self.ink(doc[0],3,1),200)
+            self.assertEqual(self.ink(doc[0],3,2),0)
+        self.decide("principal")
+        body, _ = paper_print.paper_file(self.student,self.doc)
+        with pdf.open(stream=body,filetype="pdf") as doc:
+            self.assertGreater(self.ink(doc[0],3,2),200)
+        self.review("reset")
+        body, _ = paper_print.paper_file(self.student,self.doc)
+        with pdf.open(stream=body,filetype="pdf") as doc:
+            self.assertEqual(self.ink(doc[0],3,1),0)
+            self.assertEqual(self.ink(doc[0],3,2),0)
+        signatures.account(self.users["deputy"],signature())
+        self.decide("수학")
+        self.decide("manager")
+        with database() as con:
+            row = con.execute("""SELECT s.ink FROM approval_tasks t JOIN subject_signatures s
+                               ON t.event_id=s.event_id WHERE t.kind='manager'""").fetchone()
+            self.assertIsNone(row[0])

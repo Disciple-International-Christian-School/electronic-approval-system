@@ -281,11 +281,12 @@ def act(user, doc_id, data):
             """UPDATE approval_tasks SET state=?,marks=?,reason=?,version=?,finished=?,event_id=?
                WHERE id=?""", (result, encoded, reason, version, t, event_id, task["id"])
         )
-        if subject_review and result == "approved":
+        if result == "approved":
             # A signature belongs to this decision, even if the profile later changes.
             con.execute("""INSERT INTO subject_signatures(event_id,signer,ink)
-                        SELECT ?,u.label,s.ink FROM users u LEFT JOIN teacher_signatures s ON s.uid=u.id
-                        WHERE u.id=?""", (event_id, user["id"]))
+                        SELECT ?,u.label,s.ink FROM users u LEFT JOIN teacher_signatures s
+                        ON s.uid=u.id AND (? OR s.all_stages=1)
+                        WHERE u.id=?""", (event_id, subject_review, user["id"]))
         from .school_admin import cancel
         cancel(con, doc_id, task["id"])
         _advance(con, doc, task, result, t)

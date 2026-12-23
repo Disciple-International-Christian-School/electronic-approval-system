@@ -100,3 +100,7 @@ Use the approval app’s existing linked student records for suggestions only. T
 ## 2026-12-23 · D02–D04 Paper review after online decisions · 전산 결재 후 대면 서명
 
 One occupied block anywhere is enough. Match signatures to physical block numbers, including repeated subjects and mixed layouts. A teacher’s consent applies to future subject approvals only. Store a snapshot against the specific event. Printing uses the current decision and excludes private drafts, superseded signatures and scanned marks in the teacher cells. Pending and denied subjects can receive a handwritten signature on paper. No automatic override of the online decision was requested. / 한 칸만 사용해도 접수한다. 같은 과목이 반복되거나 양식이 섞여도 원래 신청 칸 번호에 서명을 연결한다. 교사 본인이 동의한 이후의 과목 승인에만 서명을 사용하고 승인 시점의 사본을 해당 이력에 연결한다. 인쇄 시 현재 결재만 적용하며 임시 저장, 재결재 전 서명과 원본 교사란에 있던 표시는 가져오지 않는다. 대기·거절 과목은 종이에 직접 서명받을 수 있다. 종이 서명으로 온라인 결재를 자동 변경하지 않는다.
+
+## 2026-12-23 · D02–D04 Original approval table · 기존 결재란 복원
+
+Replace the fixed footer grid with the original upper-right approval table. Count distinct subjects on the page, preserving their block numbers. Keep coordinator and principal columns separate and use only explicitly authorized signatures at each stage. / 기존 고정 하단 표를 원본의 우측 상단 결재란으로 변경한다. 해당 쪽의 서로 다른 과목 수에 맞추고 신청 번호를 보존한다. 담당교사·교장 칸은 각각 유지하며 각 단계에서 명시적으로 동의한 서명만 사용한다.

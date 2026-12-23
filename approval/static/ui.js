@@ -546,15 +546,16 @@ async function signatureForm() {
   }, "danger");
   modal("내 결재 서명", actionForm([
     h("b", {}, current.registered ? "서명 등록됨 · " + fmt(current.updated) : "등록된 서명이 없습니다."),
+    current.registered && !current.all_stages ? h("p", {}, "현재는 과목 승인에만 적용됩니다. 담당교사·교장 결재에도 쓰려면 서명을 다시 등록해 주세요.") : null,
     h("p", {}, "아래에 직접 서명하거나 흰 배경의 서명 이미지를 선택하세요. 변경·삭제해도 기존 승인본은 유지됩니다."),
     canvas, btn("다시 그리기", clear), field("서명 이미지 (JPG·PNG)", image),
-    h("label", {class:"inlinefield"}, agree, "본인 서명이며 앞으로 제가 승인한 과목의 출력물에 사용하는 데 동의합니다."),
+    h("label", {class:"inlinefield"}, agree, "본인 서명이며 앞으로 제가 과목담당·담당교사·교장으로 승인한 결재란에 사용하는 데 동의합니다."),
     current.registered ? remove : null,
   ], "서명 저장", async () => {
     const ink = canvas.toDataURL("image/png").split(",")[1];
-    await api(path, {op:"save", confirmed:agree.checked, ink});
+    await api(path, {op:"save", confirmed:agree.checked, all_stages:true, ink});
     close();
-    notify("다음 과목 승인부터 서명이 들어갑니다.");
+    notify("다음 승인부터 해당 결재란에 서명이 들어갑니다.");
   }), clear);
 }
 

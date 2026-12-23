@@ -1,5 +1,11 @@
 # Current handoff · 현재 인수인계
 
+## 2026-12-23 · Original approval box · 기존 기안서 결재란
+
+[PR #11](https://github.com/Disciple-International-Christian-School/electronic-approval-system/pull/11) on `codex/paper-approval-print` now uses an upper-right table like the original school form. The filed copy has one signature cell per distinct subject on each page, then one coordinator and one principal cell. Prior authorizations for subject-only signatures retain their original scope. / PR #11에서 기존 학교 양식처럼 우측 상단에 결재 표를 배치했다. 출력 시 쪽별 실제 신청 과목마다 한 칸씩 두고 담당교사·교장 칸을 각각 하나씩 둔다. 과목 전용으로 등록한 서명은 이전 사용 범위를 유지한다.
+
+106 local tests, Chromium rehearsal and two-page A4 print checks passed. Both former and current three- and four-block masters were recognized. Merge #11 before #10. Back up the approval DB before schema v5. Next, verify pen and scanner quality on paper, then the existing live CORE checks. / 로컬 테스트 106개, Chromium 시연, A4 두 장 인쇄를 확인했다. 이전 및 최신 3칸·4칸 양식 모두 인식했다. #11을 먼저 병합하고 #10을 병합한다. 버전 5 적용 전 기안서 DB를 백업한다. 실제 필기와 스캐너·프린터 점검, 운영 CORE 확인이 남았다.
+
 ## 2026-12-23 · In-person review · 대면 결재용 인쇄
 
 Branch `codex/paper-approval-print` builds on [PR #10](https://github.com/Disciple-International-Christian-School/electronic-approval-system/pull/10) at `858a5de`. Merge the print branch into that review branch before merging the combined changes into main. The new A4 masters keep the scanning grid and add teacher cells. Teachers register their own ink for future subject approvals. Owners and authorized reviewers can print the current decision state even after rejection. / PR #10 위에 인쇄 기능 브랜치를 만들었다. 인쇄 기능을 먼저 PR #10 브랜치에 병합하고 합쳐진 변경을 main에 반영한다. 기존 인식 영역을 유지하고 각 양식에 교사 결재란을 추가했다. 교사는 본인 서명을 등록하며 이후 승인부터 적용한다. 학생 본인과 권한이 있는 결재자·관리자는 반려 후에도 현재 결재 내역을 인쇄할 수 있다.

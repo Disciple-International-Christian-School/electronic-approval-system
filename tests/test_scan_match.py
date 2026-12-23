@@ -162,7 +162,7 @@ class ScanMatchTests(unittest.TestCase):
         configured = folder / "untouched.sqlite3"
         raw = filled([EMPTY]*3 + [([(0,0,0)], "Site", "Study")], name="", number="261", four=True)
         with pdf.open(stream=raw, filetype="pdf") as doc:
-            doc[0].insert_text((213,164), "가상학생 가", fontname="korea", fontsize=14)
+            doc[0].insert_text((213,218), "가상학생 가", fontname="korea", fontsize=14)
             path.write_bytes(photographed(doc.tobytes()))
         output = StringIO()
         with patch.dict(os.environ, DICS_DEMO="0", DICS_DB=str(configured)), patch("approval.core.post") as post:

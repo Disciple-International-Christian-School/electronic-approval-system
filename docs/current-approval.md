@@ -11,9 +11,11 @@ This release covers the signed paper form, electronic review and the resulting p
 
 ## Paper signatures · 대면 결재용 출력
 
-The three- and four-block forms have three and four teacher cells in the same order. The owner, administrator and authorized reviewers can print the current scan from the private filing, including during review or after rejection. Unused cells are crossed out. Pending and rejected subjects retain their online state with room to sign. Printed copies retain committed strikes. Withdrawing or expiring a filing closes this printing route. / 3칸·4칸 양식에는 같은 번호의 교사 결재란이 각각 3개·4개 있다. 학생 본인, 관리자, 열람 권한이 있는 결재자는 결재 중이거나 반려된 건도 상세 화면에서 출력할 수 있다. 미신청 칸은 빗금으로 막고, 대기·반려 과목은 온라인 상태를 표시하고 서명 공간을 비운다. 확정 취소선을 유지하며 회수·만료 건은 대면 결재용으로 인쇄할 수 없다.
+The upper-right approval table follows the original paper form. Blank masters provide three or four subject cells. On a filed copy each page shows one cell per distinct requested subject in first-appearance order. The headings give the original block numbers, including repeats. A coordinator cell and a principal cell always follow. / 원본 한글 양식처럼 제목 아래 오른쪽에 세로 ‘결재’ 표를 둔다. 빈 양식에는 3개 또는 4개의 과목담당 칸이 있다. 접수본을 출력하면 각 쪽에 실제 신청한 과목만 처음 나온 순서로 표시한다. 같은 과목은 원래 신청 번호를 모아 한 칸에 표시한다. 마지막에는 담당교사와 교장 칸을 각각 하나씩 둔다.
 
-Teachers may register their own signature for future subject approvals. The current approval event supplies the signature, name and date. If there was no registered signature, show the approval record without adding ink later. Reopening a decision removes its signature from current copies. Printing and signing by hand do not change online decisions, eligibility, notifications or resubmission rules. / 과목 교사는 이후 본인 승인에 사용할 서명을 등록할 수 있다. 현재 승인 기록에 연결된 서명·교사명·승인일을 표시한다. 승인 당시 서명이 없었다면 전자 승인 내역만 표시하고 나중에 등록한 서명을 소급하지 않는다. 재결재를 요청한 항목은 다시 승인할 때까지 서명을 표시하지 않는다. 인쇄나 수기 서명은 전산 결재·사용 허가·알림·재신청 규칙을 바꾸지 않는다.
+The owner, administrator and authorized reviewers can print the current scan even after rejection. Pending and rejected signatures stay blank. The status summary and committed strikes remain visible. Withdrawn and expired filings cannot use this route. / 학생 본인, 관리자, 열람 권한이 있는 결재자는 반려 후에도 출력할 수 있다. 대기·거절 건의 서명란은 비우며 전산 상태와 확정 취소선을 유지한다. 회수·만료 건은 대면 결재용으로 인쇄할 수 없다.
+
+Use only the signer’s authorized snapshot for the current decision. New signatures cover the roles stated at registration. Prior subject-only registrations stay limited to subject approvals. Without a signature, show the approval, name and date. Reopening a decision removes its stamp from current copies. Printing does not change online status or eligibility. / 현재 결재에 대해 본인이 동의한 범위의 승인 당시 서명만 표시한다. 기존 과목 전용 서명은 다시 등록하기 전까지 과목 결재에만 쓴다. 서명이 없으면 전자 승인·이름·일자를 표시하며 재결재로 돌린 항목의 서명은 제외한다. 출력은 전산 상태나 사용 허가를 변경하지 않는다.
 
 ## Paper layouts · 인쇄 양식
 
