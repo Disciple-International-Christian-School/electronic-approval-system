@@ -1,5 +1,13 @@
 # Current handoff · 현재 인수인계
 
+## 2026-12-22 · CORE verification · CORE 연동 점검
+
+[PR #8](https://github.com/Disciple-International-Christian-School/electronic-approval-system/pull/8) merged into `main` at `63f2a2c`. Branch `codex/core-intake-verification` keeps malformed CORE replies in the private retry flow and adds a read-only installation check. / PR #8의 3칸·4칸 양식 인식이 기본 브랜치에 병합됐다. 이번 브랜치에서는 CORE의 잘못된 응답을 받으면 스캔을 비공개 재확인 대기 상태로 두며 읽기 전용 설치 점검을 추가했다.
+
+All 91 local tests passed, including Korean OCR and school-mode routing after a class change. Chromium passed at 390 and 1280 px with a simulated scanner. On isolated PostgreSQL 16 with fictional records and simulated sign-in, the lookup selected the current term and the mixed filing reached final approval. The metadata query passed a read-only transaction and detected seven misconfigurations. / 한글 OCR과 반 변경 후 교사 배정을 포함해 로컬 테스트 91개가 통과했다. 모의 스캐너를 사용해 Chromium 390·1280px 화면도 확인했다. 별도 PostgreSQL 16에서 가상 학생과 모의 로그인으로 현 학기 조회부터 혼합 양식의 최종 승인까지 확인했다. 읽기 전용 트랜잭션에서 점검 SQL을 실행했고 설정 오류 7가지를 구분했다.
+
+Live school verification is pending. Start with the [CORE checks](operations.md#verify-core-access--core-접속-점검). Live login, the actual teacher directory, fourth-block handwriting on the school scanner and phone delivery remain unverified. / 학교 운영 DB는 접속 설정이 없어 확인하지 못했다. 다음은 [CORE 접속 점검](operations.md#verify-core-access--core-접속-점검)이다. 학교 계정 로그인, 실제 교사 배정표, 학교 스캐너의 네 번째 칸 손글씨 판독, 휴대폰 알림 수신은 현장에서 확인해야 한다.
+
 ## 2026-12-10 · Three- and four-block intake · 3칸·4칸 양식 접수
 
 Branch `feature/three-four-subject-scans` adds the December 10 four-block master to printing and intake. Each page of a scan can use either master. The same review and teacher assignment rules apply to the fourth block. / 12월 10일 4칸 양식을 출력과 접수에 추가했다. 한 파일에 3칸·4칸 양식을 섞어도 쪽마다 구분하며 네 번째 칸도 같은 보정·교사 배정 절차를 따른다.

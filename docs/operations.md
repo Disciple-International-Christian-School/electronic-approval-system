@@ -68,13 +68,25 @@ In school mode leave DICS_DEMO unset. Run `python -m approval admin YOUR_ACCOUNT
 
 ### Verify CORE access · CORE 접속 점검
 
-Once the school has provisioned the app's CORE lookup function in its owning repository and configured the three CORE values in the approval server's environment, run the read-only check below. It checks the Auth health endpoint with the publishable key and calls the lookup with a null student number using the server key. It reports each failure without printing keys, student information or PINs. The check does not create a local database. / 학교 CORE 담당자가 관리 저장소를 통해 기안서용 단건 조회 함수를 준비하고 기안서 서버 환경에 CORE 설정 세 개를 지정한 뒤 아래 명령을 실행한다. 공개 키로 인증 서버의 상태를 확인하고 서버 키로 학번을 비워 단건 조회를 확인한다. 키·학생 정보·PIN을 출력하거나 로컬 DB를 만들지 않는다.
+The CORE operator can run [core-readiness.sql](core-readiness.sql) on the school project. The query reads PostgreSQL metadata only. It returns five flags without calling either function or reading student records. Share only the flags. / CORE 담당자는 학교 프로젝트에서 [core-readiness.sql](core-readiness.sql)을 실행한다. 두 함수를 호출하거나 학생 명부를 열지 않고 PostgreSQL에 등록된 함수 정보와 실행 권한만 확인한다. 결과는 아래 다섯 항목의 참·거짓만 공유한다.
+
+| Flag · 결과 | Meaning of `true` · 참의 의미 |
+|---|---|
+| `self_installed` | The student login resolver exists. / 로그인한 학생의 본인 조회 함수가 있다. |
+| `self_access_ok` | Authenticated users can execute it and anonymous users cannot. / 로그인한 사용자가 실행할 수 있고 익명 사용자는 실행할 수 없다. |
+| `lookup_installed` | The single-student lookup with a text argument exists. / 문자형 학번을 받는 단건 조회 함수가 있다. |
+| `lookup_contract_ok` | It accepts `p_student_no`, returns one JSONB value and uses the caller's privileges. / 인수명은 `p_student_no`이며 호출자의 권한으로 실행하고 JSONB 값 하나를 반환한다. |
+| `lookup_access_ok` | Of the three checked roles, only `service_role` can execute the lookup. / 점검한 세 역할 중 서버 역할인 `service_role`만 단건 조회를 실행할 수 있다. |
+
+If a flag is false, have the CORE operator review the definition and grants in the owning project. The [lookup proposal](core-lookup.sql) changes the database. The readiness query makes no changes. / 거짓인 항목은 CORE 담당자가 관리 프로젝트에서 함수 정의와 권한을 확인한다. [단건 조회 제안서](core-lookup.sql)는 DB를 변경하는 SQL이므로 상태 확인에는 위의 읽기 전용 점검 파일을 사용한다.
+
+With all flags true and the three CORE settings configured on the approval server, run the command below. It checks Auth health and calls the lookup with a null student number using the server key. It prints no keys, student data or PINs and creates no local database. / 다섯 항목이 모두 참이면 기안서 서버에 CORE 설정 세 개를 지정하고 아래 명령을 실행한다. 인증 서버 상태를 확인하고 서버 키로 학번을 비워 단건 조회를 호출한다. 키·학생 정보·PIN을 출력하거나 로컬 DB를 만들지 않는다.
 
 ```sh
 python -m approval check-core
 ```
 
-After both checks pass, use a school-authorized test account on the approval site to verify student login and the current class shown on the student's form. Configure teacher assignments against that class label before submitting a signed test form. Use a separate approval database for the live connection. / 두 점검을 통과하면 학교가 승인한 테스트 계정으로 기안서 사이트에 로그인해 출력 양식에 표시되는 현 학기 학급을 확인한다. 해당 학급명으로 과목 담당자를 설정한 뒤 서명한 시험 양식을 접수한다. 실제 CORE 연결에는 데모와 별도의 기안서 DB를 사용한다.
+Use a school database separate from the demo. Configure the class assignments below before printing. Then sign in with an authorized test account, confirm the class on the numbered form, and submit a signed test sheet with the fourth block filled. Verify the receipt and assigned teacher in the site inbox. / 데모와 별도의 학교용 DB에 아래 학급별 담당자를 먼저 등록한다. 학교가 승인한 시험 계정으로 로그인해 번호형 양식에서 현 학급을 확인한다. 4칸 양식의 네 번째 칸을 작성하고 서명받아 접수한 뒤 담당 교사의 사이트 알림함에서 접수번호를 대조한다.
 
 Configure class labels matching CORE and the corresponding subject teachers before printing. The example below uses demo logins and student mappings. For school operation replace staff logins with registered Gmail addresses. Production reads each student’s class from CORE. / 양식 출력 전 CORE와 일치하는 학급명과 과목별 교사를 설정한다. 아래는 시연용 교직원 ID와 학생별 학급 예시다. 학교 운영 시에는 등록한 교사의 Gmail 주소를 넣고 학생의 현 학기 학급은 CORE에서 확인한다.
 

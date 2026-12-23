@@ -3,6 +3,7 @@ import json
 import os
 from unittest import TestCase
 from unittest.mock import Mock, patch
+from uuid import uuid4
 
 from approval import core
 from approval.db import Issue
@@ -47,3 +48,26 @@ class CoreReadiness(TestCase):
         ), self.assertRaisesRegex(Issue, "학번 없는 요청에 값을 반환") as caught:
             core.check()
         self.assertNotIn("fixture", str(caught.exception))
+
+    def test_roster_distinguishes_no_match_from_bad_data(self):
+        profile = dict(student_no="2601", core_student_id=str(uuid4()), name="Fictional Student",
+                       class_label="G9", grade=9, section="")
+        with patch.object(core, "post", return_value=None) as post:
+            self.assertIsNone(core.roster("2601"))
+            post.assert_called_once_with("/rest/v1/rpc/approval_lookup_student",
+                                         {"p_student_no": "2601"}, service=True)
+            post.return_value = profile
+            self.assertEqual(core.roster("2601"), (profile["core_student_id"], profile["name"], "G9", 9, ""))
+            invalid = [[], {}, "unexpected", dict(profile, student_no="2602"),
+                       dict(profile, core_student_id="invalid"), dict(profile, name=" "),
+                       dict(profile, name=["unexpected"]), dict(profile, class_label=None),
+                       dict(profile, grade=True), dict(profile, grade={}), dict(profile, grade=13),
+                       dict(profile, section=[])]
+            for index, bad in enumerate(invalid):
+                with self.subTest(case=index):
+                    post.return_value = bad
+                    with self.assertRaises(Issue) as caught:
+                        core.roster("2601")
+                    self.assertEqual(caught.exception.status, 503)
+                    self.assertNotIn(profile["name"], str(caught.exception))
+                    self.assertNotIn("2601", str(caught.exception))
