@@ -80,3 +80,7 @@ Both forms now include indexed teacher cells. Added single-block coverage for al
 ## 2026-12-23 · Original approval layout · 원본 결재란 복원
 
 Restored the upper-right approval box, sized subject columns to each page’s actual requests and added fixed coordinator and principal signatures with separate approval checks. / 원본의 오른쪽 위 결재란을 복원했다. 각 쪽의 신청 과목에 맞춰 과목담당 칸 수를 조정하며 담당교사와 교장 서명을 각 결재에 맞게 표시한다.
+
+## 2026-12-23 · Printed approval names · 결재란 가독성 개선
+
+Adjusted spacing for Korean, Latin text and dates. Verified one to four subjects on fictional scans and printed four A4 pages in Chromium at two viewport widths. / 한글과 영문, 날짜가 섞인 결재란의 글자 간격과 칸 너비를 조정했다. 가상 스캔으로 1~4과목을 확인하고 Chromium에서 두 화면 너비로 A4 네 쪽을 출력했다.

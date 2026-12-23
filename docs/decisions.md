@@ -104,3 +104,7 @@ One occupied block anywhere is enough. Match signatures to physical block number
 ## 2026-12-23 · D02–D04 Original approval table · 기존 결재란 복원
 
 Replace the fixed footer grid with the original upper-right approval table. Count distinct subjects on the page, preserving their block numbers. Keep coordinator and principal columns separate and use only explicitly authorized signatures at each stage. / 기존 고정 하단 표를 원본의 우측 상단 결재란으로 변경한다. 해당 쪽의 서로 다른 과목 수에 맞추고 신청 번호를 보존한다. 담당교사·교장 칸은 각각 유지하며 각 단계에서 명시적으로 동의한 서명만 사용한다.
+
+## 2026-12-23 · D02–D04 Printed names · 결재란 이름 표시
+
+Expand long labels within the existing margins. Keep the right edge, minimum cell width and scan coordinates fixed. / 긴 과목명과 서명자 이름에 필요한 만큼 인쇄 여백 안에서 칸을 넓힌다. 표 오른쪽 끝과 서명 칸의 최소 너비, 스캔 위치는 유지한다.

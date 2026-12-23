@@ -1,6 +1,7 @@
 """Per-page paper copies of committed school decisions, without changing the scan."""
 
 import base64
+import re
 from datetime import datetime
 
 import pymupdf as pdf
@@ -12,15 +13,23 @@ LEFT, RIGHT = 59.6, 535.8
 DARK, APPROVED, RED = (.12, .16, .19), (.02, .27, .35), (.55, .10, .08)
 
 
+def text_runs(value):
+    # The built-in Korean PDF font gives Latin letters and dates full-width cells.
+    for word in re.findall(r"[ -~]+|[^ -~]+", " ".join(value.split())):
+        face = school_form.font_for(word)
+        yield word, face, pdf.get_text_length(word, fontname=face, fontsize=1)
+
+
 def label(page, x0, x1, y, value, size=9, color=DARK, center=True):
-    value = " ".join(value.split())
-    if not value:
+    runs = list(text_runs(value))
+    length = sum(width for _, _, width in runs)
+    if not length:
         return
-    face = school_form.font_for(value)
-    length = pdf.get_text_length(value, fontname=face, fontsize=1)
-    size = min(size, (x1-x0-4) / max(1, length))
+    size = min(size, (x1-x0-4) / length)
     x = (x0+x1-length*size)/2 if center else x0
-    page.insert_text((x, y), value, fontname=face, fontsize=size, color=color)
+    for word, face, width in runs:
+        page.insert_text((x, y), word, fontname=face, fontsize=size, color=color)
+        x += width*size
 
 
 TOP, BOTTOM, CELL, SIDE = 65, 129, 62, 23
@@ -34,34 +43,51 @@ def title(page):
     page.draw_line((222,50), (368,50), color=DARK, width=.8)
 
 
+def column_widths(headings, decisions):
+    # Use spare space to the left before shrinking long names. Never displace the scan.
+    if decisions is None:
+        return [CELL] * len(headings)
+    extra = []
+    for heading, task in zip(headings, decisions):
+        width = 8 + 8.5*sum(w for _, _, w in text_runs(heading))
+        if task["state"] == "approved" and task["action"] == "approve":
+            width = max(width, 6 + 7.6*sum(w for _, _, w in text_runs(task["signer"] + " 00.00")))
+        extra.append(max(0, width-CELL))
+    room = RIGHT - LEFT - SIDE - CELL*len(headings)
+    scale = min(1, room / max(1, sum(extra)))
+    return [CELL + scale*w for w in extra]
+
+
 def grid(page, headings, decisions=None, top=TOP):
     """Traditional right-aligned approval box. The last two stages are fixed."""
     bottom = top + BOTTOM - TOP
-    left = RIGHT - SIDE - len(headings)*CELL
+    widths = column_widths(headings, decisions)
+    left = RIGHT - SIDE - sum(widths)
     page.draw_rect((left,top,RIGHT,bottom), color=DARK, width=.65)
     divider = top + (24 if decisions is not None else 18)
     page.draw_line((left+SIDE, divider), (RIGHT, divider), color=DARK, width=.5)
     for char, y in zip("결재", (top+21, bottom-14)):
         label(page, left, left+SIDE, y, char, 10)
+    end = left + SIDE
     for i, text in enumerate(headings):
-        x = left + SIDE + i*CELL
+        x, end = end, end + widths[i]
         page.draw_line((x,top), (x,bottom), color=DARK, width=.5)
         if decisions is not None and decisions[i]["kind"] == "subject":
-            label(page, x+1, x+CELL-1, top+10, "과목담당", 8.5)
-            label(page, x+2, x+CELL-2, top+20, text, 7.8)
+            label(page, x+1, end-1, top+10, "과목담당", 8.5)
+            label(page, x+2, end-2, top+20, text, 8.5)
         else:
-            label(page, x+1, x+CELL-1, (top+divider)/2+3.5, text, 9.4)
+            label(page, x+1, end-1, (top+divider)/2+3.5, text, 9.4)
         if decisions is None:
             continue
         task = decisions[i]
         if task["state"] != "approved" or task["action"] != "approve":
             continue
         if task["ink"]:
-            page.insert_image((x+4,divider+3,x+CELL-4,bottom-13), stream=task["ink"])
+            page.insert_image((x+4,divider+3,end-4,bottom-13), stream=task["ink"])
         else:
-            label(page, x, x+CELL, top+41, "전자 승인", 8.7, APPROVED)
+            label(page, x, end, top+41, "전자 승인", 8.7, APPROVED)
         date = datetime.fromtimestamp(task["finished"], school_admin.SEOUL).strftime("%m.%d")
-        label(page, x+1, x+CELL-1, bottom-5, task["signer"] + " " + date, 7.2, APPROVED)
+        label(page, x+1, end-1, bottom-5, task["signer"] + " " + date, 7.6, APPROVED)
 
 
 def blank_header(page, count):
@@ -134,19 +160,20 @@ def compose(body, doc, blocks, lines, tasks, images):
                 else:
                     p.show_pdf_page(pdf.Rect(0, 140+offset, 595, 721), src, index)
                 label(p, LEFT, 273, 741, state, 10, center=False)
-                label(p, 283, RIGHT, 741, f'{doc["code"]}   |   {when} KST   |   {index+1}/{len(src)}', 9)
+                receipt = f'{doc["code"]} | {when} KST | {index+1}/{len(src)}'
+                p.insert_text((RIGHT-pdf.get_text_length(receipt, fontsize=9), 741), receipt, fontsize=9, color=DARK)
                 p.draw_line((LEFT,748), (RIGHT,748), color=DARK, width=.5)
                 statuses = {"approved":"승인", "pending":"대기", "blocked":"미진행", "rejected":"거절"}
                 summary = [name+" "+statuses[tasks[("subject",name)]["state"]] for name in names]
                 for kind, role in (("manager","담당교사"), ("principal","교장")):
                     summary.append(role+" "+statuses[tasks[(kind,"")]["state"]])
-                label(p, LEFT, RIGHT, 764, " / ".join(summary), 8.6, center=False)
+                label(p, LEFT, RIGHT, 764, " / ".join(summary), 9, center=False)
                 if doc["status"] == "approved":
                     expiry = datetime.fromtimestamp(doc["expires_at"], school_admin.SEOUL).strftime("%Y.%m.%d %H:%M")
                     label(p, LEFT, RIGHT, 784, "사용 기한  " + expiry + " (한국 시간) · 취소선과 거절된 과목은 제외", 9, APPROVED, False)
                 else:
                     label(p, LEFT, RIGHT, 784, "대면 결재용 · 사용 허가서가 아닙니다.", 9.5, RED, False)
-                label(p, LEFT, RIGHT, 800, "종이 서명은 온라인 결재 상태를 바꾸지 않습니다. 사용 전 최종 승인과 기한을 확인하세요.", 8.6, center=False)
+                label(p, LEFT, RIGHT, 800, "종이 서명은 온라인 결재 상태를 바꾸지 않습니다. 사용 전 최종 승인과 기한을 확인하세요.", 9, center=False)
                 # Flatten to a single page image. Do not distribute reusable signature objects.
                 pix = p.get_pixmap(matrix=pdf.Matrix(3,3), alpha=False)
                 jpg = pix.tobytes("jpeg", jpg_quality=93)

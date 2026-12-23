@@ -192,6 +192,29 @@ class PaperTests(unittest.TestCase):
             self.assertEqual(len(page.search_for("과목담당")), 1)
             self.assertIn("2,4번", page.get_text())
 
+    def test_long_subject_and_signer_fit_the_printable_width(self):
+        names = ["수학", "Capstone Project", "과학", "한국사"]
+        keys = [("subject", n) for n in names] + [("manager", ""), ("principal", "")]
+        tasks = {k: dict(kind=k[0], state="pending") for k in keys}
+        tasks[keys[1]].update(state="approved", action="approve", signer="Demo Teacher",
+                              finished=1700000000, ink=None)
+        with pdf.open() as doc:
+            page = doc.new_page()
+            paper_print.approval_grid(page, names, tasks)
+            box = page.get_drawings()[0]["rect"]
+            self.assertGreaterEqual(box.x0, paper_print.LEFT-.01)
+            self.assertAlmostEqual(box.x1, paper_print.RIGHT, places=2)
+            spans = [s for b in page.get_text("dict")["blocks"] for line in b["lines"] for s in line["spans"]]
+            for word, size in [("Capstone Project", 8.4), ("Demo Teacher", 7.5)]:
+                span = next(s for s in spans if word in s["text"])
+                self.assertGreaterEqual(span["size"], size)
+                self.assertTrue(box.contains(pdf.Rect(span["bbox"])))
+            for task in tasks.values():
+                task.update(state="approved", action="approve", signer="Very Long Fictional Teacher Name")
+            widths = paper_print.column_widths(names + list(paper_print.ROLES), list(tasks.values()))
+            self.assertAlmostEqual(sum(widths)+paper_print.SIDE, paper_print.RIGHT-paper_print.LEFT)
+            self.assertGreaterEqual(min(widths), paper_print.CELL)
+
     def test_stage_ink_depends_on_consent_and_current_approval(self):
         self.submit(filled([EMPTY,MATH]))
         for login in ("deputy","principal"):

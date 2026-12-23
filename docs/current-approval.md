@@ -11,7 +11,7 @@ This release covers the signed paper form, electronic review and the resulting p
 
 ## Paper signatures · 대면 결재용 출력
 
-The upper-right approval table follows the original paper form. Blank masters provide three or four subject cells. On a filed copy each page shows one cell per distinct requested subject in first-appearance order. The headings give the original block numbers, including repeats. A coordinator cell and a principal cell always follow. / 원본 한글 양식처럼 제목 아래 오른쪽에 세로 ‘결재’ 표를 둔다. 빈 양식에는 3개 또는 4개의 과목담당 칸이 있다. 접수본을 출력하면 각 쪽에 실제 신청한 과목만 처음 나온 순서로 표시한다. 같은 과목은 원래 신청 번호를 모아 한 칸에 표시한다. 마지막에는 담당교사와 교장 칸을 각각 하나씩 둔다.
+The upper-right approval table follows the original paper form. Blank masters provide three or four subject cells. On a filed copy each page shows one cell per distinct requested subject in first-appearance order. The headings give the original block numbers, including repeats. A coordinator cell and a principal cell always follow. Long subject and signer names use spare space to the left of the table before the text size is reduced. / 원본 한글 양식처럼 제목 아래 오른쪽에 세로 ‘결재’ 표를 둔다. 빈 양식에는 3개 또는 4개의 과목담당 칸이 있다. 접수본을 출력하면 각 쪽에 실제 신청한 과목만 처음 나온 순서로 표시한다. 같은 과목은 원래 신청 번호를 모아 한 칸에 표시한다. 마지막에는 담당교사와 교장 칸을 각각 하나씩 둔다. 과목명이나 서명자 이름이 길면 표 왼쪽의 여유 공간만큼 해당 칸을 먼저 넓힌 뒤 필요한 경우에만 글자를 줄인다.
 
 The owner, administrator and authorized reviewers can print the current scan even after rejection. Pending and rejected signatures stay blank. The status summary and committed strikes remain visible. Withdrawn and expired filings cannot use this route. / 학생 본인, 관리자, 열람 권한이 있는 결재자는 반려 후에도 출력할 수 있다. 대기·거절 건의 서명란은 비우며 전산 상태와 확정 취소선을 유지한다. 회수·만료 건은 대면 결재용으로 인쇄할 수 없다.
 

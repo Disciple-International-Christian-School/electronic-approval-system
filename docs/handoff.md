@@ -4,7 +4,9 @@
 
 [PR #11](https://github.com/Disciple-International-Christian-School/electronic-approval-system/pull/11) on `codex/paper-approval-print` now uses an upper-right table like the original school form. The filed copy has one signature cell per distinct subject on each page, then one coordinator and one principal cell. Prior authorizations for subject-only signatures retain their original scope. / PR #11에서 기존 학교 양식처럼 우측 상단에 결재 표를 배치했다. 출력 시 쪽별 실제 신청 과목마다 한 칸씩 두고 담당교사·교장 칸을 각각 하나씩 둔다. 과목 전용으로 등록한 서명은 이전 사용 범위를 유지한다.
 
-106 local tests, Chromium rehearsal and two-page A4 print checks passed. Both former and current three- and four-block masters were recognized. Merge #11 before #10. Back up the approval DB before schema v5. Next, verify pen and scanner quality on paper, then the existing live CORE checks. / 로컬 테스트 106개, Chromium 시연, A4 두 장 인쇄를 확인했다. 이전 및 최신 3칸·4칸 양식 모두 인식했다. #11을 먼저 병합하고 #10을 병합한다. 버전 5 적용 전 기안서 DB를 백업한다. 실제 필기와 스캐너·프린터 점검, 운영 CORE 확인이 남았다.
+Long subject and signer names now use available width without moving the scan. Four fictional filings, including a single middle block and nonadjacent blocks, passed recognition and A4 print checks at 390 and 1280 px. / 긴 과목명과 서명자 이름은 스캔 위치를 유지한 채 남는 너비를 활용한다. 가운데 한 칸만 쓴 경우와 떨어진 두 칸을 쓴 경우를 포함해 가상 기안서 네 건의 인식과 두 화면 너비에서의 A4 출력을 확인했다.
+
+Paper print tests and Chromium rehearsal passed. Both former and current three- and four-block masters were recognized. Merge #11 before #10. Back up the approval DB before schema v5. Next, verify pen and scanner quality on paper, then the existing live CORE checks. / 결재란 인쇄 테스트와 Chromium 시연을 통과했다. 이전 및 최신 3칸·4칸 양식 모두 인식했다. #11을 먼저 병합하고 #10을 병합한다. 버전 5 적용 전 기안서 DB를 백업한다. 실제 필기와 스캐너·프린터 점검, 운영 CORE 확인이 남았다.
 
 ## 2026-12-23 · In-person review · 대면 결재용 인쇄
 
