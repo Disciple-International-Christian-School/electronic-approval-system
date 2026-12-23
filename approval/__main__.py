@@ -3,7 +3,9 @@ import getpass
 import json
 import os
 import secrets
+import subprocess
 import sys
+import tempfile
 from uuid import uuid4
 from pathlib import Path
 
@@ -41,13 +43,65 @@ def bootstrap(login):
         )
 
 
+DEMO_STUDENTS = (("2601", "가상학생 가"), ("2602", "가상학생 나"))
+
+
+def check_scan(filename):
+    """Run the paper reader against fictional students only, before normal DB startup."""
+    from . import scan_match, scans, school_form
+
+    path = Path(filename)
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(scans.MAX_BYTES + 1)
+    except OSError as exc:
+        raise Issue("스캔 파일을 열 수 없습니다.") from exc
+    if not raw or len(raw) > scans.MAX_BYTES:
+        raise Issue("12MB 이하의 스캔 파일을 선택해 주세요.")
+    try:
+        available = subprocess.run(["tesseract", "--list-langs"], check=True, timeout=8,
+                                   capture_output=True).stdout.splitlines()
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise Issue("Tesseract 설치와 실행 경로를 확인해 주세요.") from exc
+    if not {b"kor", b"eng"}.issubset(available):
+        raise Issue("Tesseract 한국어(kor)와 영어(eng) 언어팩이 필요합니다.")
+    print("인식 실험 · 가상 학생 전용 · 접수 및 알림 없음")
+    review = []
+    _, _, lines, fields = school_form.read_scan(raw, path.name, school_form.STANDARD_SUBJECTS, None, review)
+    print("학생리더 서명 흔적", "확인 필요" if "signature" in review else "감지")
+    for line in lines:
+        print(f'{line["page"]+1}쪽 {line["row"]+1}번', line["subject"] or "과목 확인 필요")
+    for page, (number, region, _) in enumerate(fields, 1):
+        print(f"{page}쪽 학번·이름 판독", number, school_form.read_name(region) or "이름 미판독")
+    with tempfile.TemporaryDirectory() as tmp:
+        previous = {k: os.getenv(k) for k in ("DICS_DEMO", "DICS_DB")}
+        try:
+            os.environ.update(DICS_DEMO="1", DICS_DB=str(Path(tmp) / "check.sqlite3"))
+            initialize()
+            with database(True) as con:
+                for number, label in DEMO_STUDENTS:
+                    identity.remember(con, number, str(uuid4()), label)
+            match = scan_match.resolve({"role": "admin"}, fields, True)
+            if match.correction:
+                print("학번 확인 필요" if match.correction == "number" else "이름 확인 필요")
+                options = match.suggestions(0, fields[0][0])["candidates"]
+                print("가상 학생 후보", ", ".join(c["number"] + " " + c["name"] for c in options) or "없음")
+            else:
+                print("가상 명부 일치", match.number, match.profile[1])
+        finally:
+            for key, value in previous.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+
+
 def demo_seed():
     if not identity.demo():
         raise Issue("전용 데모 DB에서 DICS_DEMO=1로 실행해 주세요.")
     names = [
         ("admin", "office", "행정실"),
-        ("student", "2601", "가상학생 가"),
-        ("student", "2602", "가상학생 나"),
+        *(("student", number, label) for number, label in DEMO_STUDENTS),
         ("staff", "subject", "과목 담당"),
         ("staff", "daehwan", "대환 선생님"),
         ("staff", "principal", "교장 선생님"),
@@ -119,6 +173,7 @@ def main():
     serve.add_argument("--host", default="127.0.0.1")
     subs.add_parser("init")
     subs.add_parser("demo")
+    subs.add_parser("check-scan", help="Read a fictional scan offline without filing").add_argument("file")
     subs.add_parser("check-core", help="Check the CORE interfaces without student data")
     add = subs.add_parser("admin")
     add.add_argument("login")
@@ -133,6 +188,8 @@ def main():
             form.add_argument("--layout", choices=("numbered", "blocks", "blocks-4"), default="numbered")
         form.add_argument("--student", required=(command == "sample-scan"))
     opt = parser.parse_args()
+    if opt.cmd == "check-scan":
+        return check_scan(opt.file)
     if opt.cmd == "check-core":
         core.check()
         print("DICS-CORE 인증 서버 접근 및 단건 조회 호출 확인. 실제 학생 로그인은 별도 검증이 필요합니다.")

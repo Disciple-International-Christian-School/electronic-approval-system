@@ -1,10 +1,17 @@
 """Roster-assisted corrections with fictional paper and private review."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 import json
+import os
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
+import pymupdf as pdf
+
+from approval.__main__ import check_scan
 from approval import identity, scan_match, school_form as form, school_intake as intake
 from approval.db import Issue, database
 from tests.support import Fixture
@@ -148,3 +155,22 @@ class ScanMatchTests(unittest.TestCase):
             self.assertEqual(scan_match.resolve(self.admin, [("2609",None,None)], True).correction, "number")
             with self.assertRaises(Issue):
                 scan_match.resolve(self.admin, [("9909",None,None)], True)
+
+    def test_offline_korean_scan_ignores_configured_database_and_core(self):
+        folder = Path(self.fx.temp.name)
+        path = folder / "rehearsal.jpg"
+        configured = folder / "untouched.sqlite3"
+        raw = filled([EMPTY]*3 + [([(0,0,0)], "Site", "Study")], name="", number="261", four=True)
+        with pdf.open(stream=raw, filetype="pdf") as doc:
+            doc[0].insert_text((213,164), "가상학생 가", fontname="korea", fontsize=14)
+            path.write_bytes(photographed(doc.tobytes()))
+        output = StringIO()
+        with patch.dict(os.environ, DICS_DEMO="0", DICS_DB=str(configured)), patch("approval.core.post") as post:
+            with redirect_stdout(output):
+                check_scan(path)
+            post.assert_not_called()
+            self.assertFalse(configured.exists())
+            self.assertEqual(os.getenv("DICS_DEMO"), "0")
+            self.assertEqual(os.getenv("DICS_DB"), str(configured))
+        self.assertIn("1쪽 4번 수학", output.getvalue())
+        self.assertIn("가상 학생 후보 2601 가상학생 가", output.getvalue())
