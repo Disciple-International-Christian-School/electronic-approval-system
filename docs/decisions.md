@@ -92,3 +92,7 @@ Students may use either A4 master. Intake identifies each page from its printed 
 ## 2026-12-22 · D04 CORE response handling · CORE 응답 처리
 
 The lookup returns JSON `null` when no active student matches. A malformed response or a reply for a different number cannot establish that result. Keep the scan private and retry under the existing outage rule. A confirmed identity mismatch still blocks registration. / 재학생이 조회되지 않으면 단건 조회 함수가 JSON `null`을 반환한다. 응답 형식이 잘못되거나 요청한 학번과 다른 학번이 반환되면 조회 실패로 처리해 기존 장애 대응 규칙에 따라 비공개로 보관하고 다시 확인한다. 확인된 학생의 신원이 일치하지 않으면 접수를 차단한다.
+
+## 2026-12-23 · D04 Student matching · 학번·이름 인식 보정
+
+Use the approval app’s existing linked student records for suggestions only. The current CORE interface looks up one number at a time. Do not enumerate numbers or synchronize a second directory. Only an administrator can see candidates, compare the paper and select one. A signed-in student is restricted to their own CORE identity. Recheck the selected number, stable student ID and name before routing. Keep the original and record the reviewer and corrected field without copying OCR text to the audit log. / 기안서에 이미 연결된 학생 정보는 후보 추천에만 쓴다. CORE의 기존 학번 단건 조회를 사용하며 여러 학번을 무작위로 조회하거나 별도 명부를 동기화하지 않는다. 관리자만 원본과 후보를 대조하여 선택할 수 있다. 학생 로그인으로 접수하면 본인의 CORE 식별자만 허용한다. 결재 직전 학번·고유 식별자·이름을 재확인한다. 원본을 보존하고 감사 기록에는 검토자와 보정 항목을 남기며 판독 문구는 복사하지 않는다.

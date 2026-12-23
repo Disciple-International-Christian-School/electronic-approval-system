@@ -7,7 +7,9 @@ import re
 from aiohttp import web
 from playwright.async_api import async_playwright, expect
 
+from approval.db import database
 from approval.web import app, ORIGIN
+from tests.test_subject_paper import EMPTY, filled
 from tests.support import Fixture
 
 
@@ -300,7 +302,27 @@ async def run():
             await expect(button("교직원 로그인")).to_be_visible()
             await staff("office", admin=True)
             await expect(button("내 비밀번호 변경")).to_be_visible()
+            with database(True) as con:
+                con.execute("UPDATE users SET label='Demo Student' WHERE login='2601'")
+            await button("기안서 접수").click()
+            await page.locator('input[type="file"]').set_input_files({
+                "name": "Partial.pdf", "mimeType": "application/pdf",
+                "buffer": filled([EMPTY]*3 + [([(0,0,0)], "Site", "Activity")], four=True, number="261"),
+            })
+            await button("접수하기").click()
+            await expect(page.get_by_role("heading", name="관리자 인식 확인 대기")).to_be_visible()
+            await button("확인").click()
             await button("운영 설정").click()
+            await button("인식 확인·보정").click()
+            candidate = page.get_by_label("학생 후보")
+            await expect(candidate).to_have_value("")
+            await expect(candidate).to_contain_text("2601 · Demo Student")
+            await page.get_by_label("원본 학번").fill("2601")
+            await button("학번 조회").click()
+            await expect(candidate).not_to_have_value("", timeout=10000)
+            await page.get_by_label("원본의 학번과 이름이 선택한 학생과 일치합니다.").check()
+            await button("확인 후 결재 시작").click()
+            await expect(button("인식 확인·보정")).to_have_count(0, timeout=10000)
             await button("내 비밀번호 변경").click()
             new_password = f.secret + "-updated"
             await page.get_by_label("현재 비밀번호").fill(f.secret)
