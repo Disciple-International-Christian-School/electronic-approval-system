@@ -680,3 +680,25 @@ summary {
 .mark-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding-block: 4px; }
 
 [hidden] { display: none !important; }
+
+.signpad {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  border: 1px solid #799599;
+  border-radius: 8px;
+  cursor: crosshair;
+  background: white;
+}
+.paper-copy { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body:has(.paper-copy), body:has(.paper-copy) #main {
+    display: block; width: 100%; max-width: none; margin: 0; padding: 0; background: white;
+  }
+  body:has(.paper-copy) > :not(#main), #main:has(.paper-copy) > :not(.paper-copy) { display: none !important; }
+  .paper-copy { display: block; }
+  .paper-copy img { display: block; width: 100%; height: 296.8mm; object-fit: contain; break-inside: avoid; }
+  .paper-copy img + img { break-before: page; }
+}

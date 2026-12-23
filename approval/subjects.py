@@ -60,6 +60,9 @@ def create(con, user, nonce, owner_id, body, title, lines, teachers, manager_id,
     ).lastrowid
     con.execute("INSERT INTO versions VALUES(?,1,?,?,?,'scan')", (doc_id, sha, user["id"], t))
     for line in lines:
+        if "slots" in line:
+            con.execute("INSERT INTO paper_blocks(doc,page,slot,slots,subject) VALUES(?,?,?,?,?)",
+                        (doc_id, line["page"], line["row"], line["slots"], line["subject"]))
         sites, activities = [], []
         for part in line.get("parts", [line]):
             bounds = [part[k] for k in ("x0", "y0", "x1", "y1")]
@@ -278,6 +281,11 @@ def act(user, doc_id, data):
             """UPDATE approval_tasks SET state=?,marks=?,reason=?,version=?,finished=?,event_id=?
                WHERE id=?""", (result, encoded, reason, version, t, event_id, task["id"])
         )
+        if subject_review and result == "approved":
+            # A signature belongs to this decision, even if the profile later changes.
+            con.execute("""INSERT INTO subject_signatures(event_id,signer,ink)
+                        SELECT ?,u.label,s.ink FROM users u LEFT JOIN teacher_signatures s ON s.uid=u.id
+                        WHERE u.id=?""", (event_id, user["id"]))
         from .school_admin import cancel
         cancel(con, doc_id, task["id"])
         _advance(con, doc, task, result, t)

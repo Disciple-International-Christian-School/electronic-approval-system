@@ -56,7 +56,7 @@ def initialize():
         con.execute("PRAGMA journal_mode=WAL")
         con.execute("BEGIN IMMEDIATE")
         version = con.execute("PRAGMA user_version").fetchone()[0]
-        if version > 3:
+        if version > 4:
             raise RuntimeError("지원하는 버전보다 최신 DB입니다.")
         if version == 0:
             _schema(con, "schema.sql")
@@ -89,6 +89,12 @@ def initialize():
                         f"CREATE TRIGGER immutable_{table}_{verb} BEFORE {verb} ON {table} BEGIN SELECT RAISE(ABORT,'append-only'); END"
                     )
             con.execute("PRAGMA user_version=3")
+        if version < 4:
+            _schema(con, "paper_signatures.sql")
+            for verb in ("UPDATE", "DELETE"):
+                con.execute(f"""CREATE TRIGGER immutable_subject_signatures_{verb} BEFORE {verb} ON subject_signatures
+                                BEGIN SELECT RAISE(ABORT,'append-only'); END""")
+            con.execute("PRAGMA user_version=4")
         mode = "demo" if os.getenv("DICS_DEMO") == "1" else "school"
         con.execute("CREATE TABLE IF NOT EXISTS installation (mode TEXT PRIMARY KEY)")
         saved = con.execute("SELECT mode FROM installation").fetchone()

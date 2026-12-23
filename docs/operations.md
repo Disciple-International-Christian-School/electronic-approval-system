@@ -64,6 +64,13 @@ Expect a signature mark, the correct block number and subject, and a fictional r
 
 For a full rehearsal, use a fresh demo server and sign in as `office`. Upload under **기안서 접수**. Review held scans in **운영 설정 → 스캔 확인 대기 → 인식 확인·보정**. Compare both fields on the paper. If a partial number has no listed candidate, look up the four digits from the paper. Never approve an unreadable or conflicting paper. / 전체 흐름을 보려면 별도 데모 서버에서 `office`로 로그인하고 기안서 접수에서 파일을 올린다. 운영 설정의 스캔 확인 대기에서 인식 확인·보정을 연다. 학번과 이름을 모두 대조한다. 학번 일부가 누락됐고 후보가 없으면 원본의 네 자리로 조회한다. 원본이 다르거나 읽히지 않으면 재스캔 처리한다. 학번을 일부러 생략한 연습지는 후보 표시까지만 확인한다.
 
+## Print for in-person review · 대면 결재용 인쇄
+
+1. Print the [three-block](../approval/forms/subject-blocks.pdf) or [four-block](../approval/forms/subject-blocks-4.pdf) form. One block anywhere is enough. For a test, use just the second block on the first form and the fourth block on the second. / 3칸 또는 4칸 양식을 출력한다. 어느 한 칸만 작성해도 된다. 예를 들어 3칸은 둘째 칸만, 4칸은 넷째 칸만 작성한다.
+2. As a subject teacher, open **내 결재 서명**. Draw or choose a tightly cropped JPG/PNG up to 5 MB on white. Check consent and save before approving. Change or remove the signature here for future approvals. Only the registration status is returned on reopening. / 과목 선생님 계정에서 **내 결재 서명**을 열고 직접 그리거나 흰 배경에 서명만 있는 5MB 이하 JPG·PNG를 선택한다. 사용 동의 후 승인 전에 저장한다. 변경과 삭제는 이후 승인에 적용한다. 다시 열면 등록 여부와 일시만 표시한다.
+3. Open the filing and choose **결재 현황 인쇄**. In the print dialog select A4 portrait. Verify the receipt number, printed time, teacher names and the number above each signature. Pending or rejected blocks have space for an in-person signature. Confirm the final outcome with the school before use. / 기안서 상세에서 **결재 현황 인쇄**를 눌러 A4 세로로 인쇄한다. 접수번호, 출력 시각, 교사명과 서명 위 신청 번호를 확인한다. 대기·거절된 과목은 빈칸에 직접 서명받을 수 있다. 사용 전 학교의 최종 승인 여부를 확인한다.
+4. Back up the database before upgrading. Schema v4 stores current signatures, approval snapshots and block positions in the approval database. Protect backups like the originals. No change to CORE is needed. / 배포 전에 DB를 백업한다. 버전 4는 서명과 승인 당시 사본, 신청 칸 위치를 기안서 DB에 보관한다. 백업도 원본과 같이 보호한다. CORE 변경은 없다.
+
 ## Production connections · 학교 환경 연결
 
 Run one persistent application instance behind an HTTPS reverse proxy, with a local private data directory and a supervised restart. Route the entire origin to the app. The request Origin must match APP_ORIGIN. The built-in worker checks the durable queue every 30 seconds while the app runs. / 상시 가동하는 학교 서버에서 HTTPS 역방향 프록시 뒤에 한 인스턴스를 운영한다. 경로 전체를 앱으로 전달하고 프록시의 요청 크기 제한을 17 MiB 이상으로 설정한다. 앱 종료 중에는 발송이 중지되며 재시작 시 대기열을 이어 처리한다.
@@ -124,6 +131,7 @@ Use `python -m approval serve --host 127.0.0.1 --port 8080` behind the proxy. Ke
 | Records · 레코드 | Contents · 보존 내용 |
 |---|---|
 | users / sessions | Staff roles, Google bindings, student UUIDs and hashed session tokens. / 교직원 역할·Google 계정 연결·학생 영구 UUID·해시 세션. |
+| teacher_signatures / subject_signatures / paper_blocks | Current teacher ink, decision snapshots and page/slot mappings. / 교사 등록 서명, 승인 시점 서명과 쪽별 신청 칸 매핑. |
 | docs / versions / scan_originals / school_scan_queue | Current reviewable PDF, revision hashes, original upload for new school forms, and unverified scans awaiting CORE or an administrator. / 현재 결재 PDF, 개정별 해시, 신규 학교 양식의 업로드 원본, CORE·관리자 확인 대기 중인 스캔. |
 | approval_tasks / approval_lines / school_status | Decisions, marks, class at filing, withdrawal and principal approval time. / 과목·단계별 결재와 활동 줄, 제출 당시 학급, 회수 여부와 교장 승인 시각. |
 | events / admin_log / decision_archive / administrative_marks | Decision and operator histories, earlier rounds and forced-rejection marks. / 결재·관리자 이력, 재결재 전 결정, 강제 거절 취소선. |

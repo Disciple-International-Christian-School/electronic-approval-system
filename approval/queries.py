@@ -212,6 +212,11 @@ def final_file(user, doc_id, archive=False):
     info = detail(user, doc_id)
     if (info["stamp"], info["status"]) != (d["stamp"], d["status"]):
         raise Issue("결재 상태가 바뀌었습니다. 새로고침 후 다시 내려받아 주세요.", 409)
+    if "school" in info and not archive:
+        from .paper_print import paper_file
+        body, printed = paper_file(user, doc_id)
+        if (printed["stamp"], printed["status"]) != (d["stamp"], d["status"]):
+            raise Issue("결재 상태가 바뀌었습니다. 다시 출력해 주세요.", 409)
     with pdf.open(stream=body, filetype="pdf") as result:
         page = None
         y = 0

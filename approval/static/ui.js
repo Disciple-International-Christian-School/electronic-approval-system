@@ -475,6 +475,89 @@ export async function board() {
   refresh = update;
   await update();
 }
+async function signatureForm() {
+  const session = S.user;
+  const path = "/api/account/signature";
+  let current;
+  try { current = await api(path); } catch (e) { notify(e.message); return; }
+  if (S.user !== session) return;
+  const canvas = h("canvas", {width: 960, height: 320, class: "signpad", "aria-label": "서명 그리기"});
+  const pen = canvas.getContext("2d");
+  const image = input("file", {accept: "image/png,image/jpeg"});
+  const agree = input("checkbox", {required: true});
+  let tracing = null, revision = 0;
+  function clear() {
+    revision++;
+    pen.fillStyle = "#fff";
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    image.value = "";
+    agree.checked = false;
+    tracing = null;
+  }
+  clear();
+  function point(e) {
+    const box = canvas.getBoundingClientRect();
+    return [(e.clientX-box.left)*canvas.width/box.width, (e.clientY-box.top)*canvas.height/box.height];
+  }
+  canvas.onpointerdown = e => {
+    if (tracing !== null) return;
+    revision++;
+    agree.checked = false;
+    tracing = e.pointerId;
+    canvas.setPointerCapture(tracing);
+    pen.strokeStyle = "#122335";
+    pen.lineWidth = 6;
+    pen.lineCap = "round";
+    pen.beginPath();
+    pen.moveTo(...point(e));
+  };
+  canvas.onpointermove = e => {
+    if (e.pointerId !== tracing) return;
+    pen.lineTo(...point(e));
+    pen.stroke();
+  };
+  canvas.onlostpointercapture = e => { if (tracing === e.pointerId) tracing = null; };
+  image.onchange = async () => {
+    const file = image.files[0];
+    if (!file) return;
+    if (file.size > 5*1024*1024 || !["image/png","image/jpeg"].includes(file.type)) {
+      notify("5MB 이하의 JPG 또는 PNG를 선택해 주세요.");
+      return;
+    }
+    clear();
+    const version = revision;
+    try {
+      const bitmap = await createImageBitmap(file);
+      if (version === revision && canvas.isConnected) {
+        const ratio = Math.min(940/bitmap.width, 300/bitmap.height);
+        const w = bitmap.width*ratio, h = bitmap.height*ratio;
+        pen.drawImage(bitmap, (960-w)/2, (320-h)/2, w, h);
+      }
+      bitmap.close();
+    } catch { notify("서명 이미지를 읽을 수 없습니다."); }
+  };
+  const remove = btn("등록 서명 삭제", async () => {
+    if (!window.confirm("이후 승인부터 서명을 표시하지 않습니다. 이전 승인본의 서명은 유지됩니다. 삭제할까요?")) return;
+    try {
+      await api(path, {op:"remove", confirmed:true});
+      close();
+      notify("등록 서명을 삭제했어요.");
+    } catch (e) { notify(e.message); }
+  }, "danger");
+  modal("내 결재 서명", actionForm([
+    h("b", {}, current.registered ? "서명 등록됨 · " + fmt(current.updated) : "등록된 서명이 없습니다."),
+    h("p", {}, "아래에 직접 서명하거나 흰 배경의 서명 이미지를 선택하세요. 변경·삭제해도 기존 승인본은 유지됩니다."),
+    canvas, btn("다시 그리기", clear), field("서명 이미지 (JPG·PNG)", image),
+    h("label", {class:"inlinefield"}, agree, "본인 서명이며 앞으로 제가 승인한 과목의 출력물에 사용하는 데 동의합니다."),
+    current.registered ? remove : null,
+  ], "서명 저장", async () => {
+    const ink = canvas.toDataURL("image/png").split(",")[1];
+    await api(path, {op:"save", confirmed:agree.checked, ink});
+    close();
+    notify("다음 과목 승인부터 서명이 들어갑니다.");
+  }), clear);
+}
+
 export async function portal() {
   if (!S.user) return board();
   const epoch = enter("list"),
@@ -487,6 +570,7 @@ export async function portal() {
     controls.append(noticeButton(S.user));
     if (S.config.demo) controls.append(btn("내 비밀번호 변경", passwordForm));
   }
+  if (role === "staff") controls.append(btn("내 결재 서명", signatureForm));
   if (role === "admin") controls.append(reportButton(), btn("운영 설정", settings));
   const title = {
     student: "내 기안서",

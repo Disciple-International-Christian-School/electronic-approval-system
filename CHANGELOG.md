@@ -72,3 +72,7 @@ Append milestones in chronological order. Include the date, outcome and verifica
 ## 2026-12-23 · Roster-assisted scan review · 명부 기반 스캔 보정
 
 Added private administrator review of a single uncertain number or name, revalidation against the existing lookup, and a fictional offline scan check for both A4 layouts. / 학번 또는 이름 한 항목이 불확실할 때 관리자가 비공개로 원본과 대조하고 기존 조회 기능으로 재검증한다. 두 A4 양식 모두 가상 명부로 접수 없이 실험할 수 있다.
+
+## 2026-12-23 · Teacher signatures and paper copies · 과목 교사 서명과 대면 결재용 출력
+
+Both forms now include indexed teacher cells. Added single-block coverage for all seven positions, teacher self-registration, decision-time signature snapshots, and private printing for active and rejected scans. / 두 양식에 신청 번호별 교사 결재란을 추가했다. 일곱 위치의 단일 신청을 검증하고, 교사 본인 서명 등록, 승인 시점 서명 보존, 결재 중·반려 건을 포함한 비공개 인쇄를 지원한다.

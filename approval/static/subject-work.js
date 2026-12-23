@@ -317,6 +317,31 @@ function reviewPanel(doc, viewer, reopen, epoch) {
     }};
 }
 
+function printButton(doc) {
+  const button = btn("결재 현황 인쇄", async () => {
+    const session = S.user, epoch = S.seq;
+    button.disabled = true;
+    button.textContent = "인쇄 준비 중…";
+    const copy = h("div", {class:"paper-copy"});
+    try {
+      const result = await api("/api/docs/" + doc.id + "/paper-pages");
+      const images = result.pages.map(data => h("img", {src:"data:image/jpeg;base64," + data, alt:"결재 현황"}));
+      await Promise.all(images.map(image => image.decode()));
+      if (S.user !== session || S.seq !== epoch || !button.isConnected) return;
+      if (result.stamp !== doc.stamp) throw Error("결재 상태가 바뀌었습니다. 최신 기안서를 열어 주세요.");
+      copy.append(...images);
+      main.append(copy);
+      window.print();
+    } catch (e) { notify(e.message); }
+    finally {
+      copy.remove();
+      button.disabled = false;
+      button.textContent = "결재 현황 인쇄";
+    }
+  }, "btn");
+  return button;
+}
+
 export function displaySchool(doc, epoch, openDocument, newScan, carried) {
   const school = doc.school;
   const viewer = scanViewer(doc);
@@ -340,6 +365,10 @@ export function displaySchool(doc, epoch, openDocument, newScan, carried) {
       school.subjects.some(subject => subject.state === "rejected"))) {
     progress.append(h("p",{class:"note gap"},"다시 신청할 과목과 내용을 새 기안서에 작성하고 학생리더의 서명을 받아 주세요."),
       btn("새 기안서 등록",newScan));
+  }
+  if (["pending", "approved", "rejected"].includes(doc.status)) {
+    progress.append(printButton(doc),
+      h("small", {}, "승인 당시 등록한 서명이 인쇄됩니다. 대기·거절된 과목은 서명란이 비어 있습니다. 종이 서명으로 온라인 상태가 바뀌지는 않습니다."));
   }
   if (doc.status === "approved" && S.user.role !== "student") {
     progress.append(h("a",{class:"formlink",href:"/api/docs/"+doc.id+"/print.pdf",
