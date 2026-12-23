@@ -8,6 +8,7 @@ from functools import partial
 from aiohttp import web
 
 from . import admin, google_login, identity, reports, notices, school_admin, school_roster, school_intake, scans
+from . import paper_print, signatures
 from .db import Issue, database, now, record
 
 
@@ -130,7 +131,22 @@ def register(application):
             data = await asyncio.to_thread(notices.update, u, await payload(req))
         return web.json_response(data if data is not None else {"ok":True})
 
+    async def signature(req):
+        u = user(req)
+        data = await payload(req) if req.method == "POST" else None
+        return web.json_response(await asyncio.to_thread(signatures.account, u, data))
+
+    async def paper_pages(req):
+        u = user(req)
+        async with req.app[LOCK]:
+            pages, doc = await pdf_job(req, paper_print.paper_file, u, int(req.match_info["id"]), True)
+        if user(req)["id"] != u["id"]:
+            raise Issue("다시 로그인해 주세요.", 401)
+        return web.json_response({"pages": pages, "stamp": doc["stamp"]})
+
     application.add_routes([
+        web.get("/api/account/signature", signature), web.post("/api/account/signature", signature),
+        web.get(r"/api/docs/{id:\d+}/paper-pages", paper_pages),
         web.get("/api/config", config), web.get("/api/google/{op:start|callback}", google),
         web.post("/api/admin/kiosk",pair), web.post("/api/kiosk/scan",kiosk_scan),
         web.get("/api/kiosk/form.pdf",kiosk_scan), web.get("/api/notices",inbox), web.post("/api/notices",inbox),

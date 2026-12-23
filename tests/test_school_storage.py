@@ -36,7 +36,7 @@ class SchoolStorage(unittest.TestCase):
             db.initialize()
             db.initialize()
             with db.database() as con:
-                self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 3)
+                self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 5)
                 self.assertFalse(flow.is_school(con, 1))
                 self.assertEqual(con.execute("SELECT file FROM docs WHERE id=1").fetchone()[0], b'\x01')
             flow.decide({"id": 1, "role": "staff"}, 1, {"stamp": 1, "action": "approve"})

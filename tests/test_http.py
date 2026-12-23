@@ -242,15 +242,15 @@ class HttpWorkflow(unittest.IsolatedAsyncioTestCase):
     async def test_personal_block_pdf_registration(self):
         self.f.school()
         await self.login("2601")
-        for layout, bubble_y, site_y, activity_y in [("blocks", 253.5, 228, 298),
-                                                      ("blocks-4", 579, 570, 637)]:
+        for layout, bubble_y, site_y, activity_y in [("blocks", 307.5, 282, 352),
+                                                      ("blocks-4", 633, 624, 691)]:
             with self.subTest(layout=layout):
                 response = await self.client.get("/api/school/form.pdf?layout=" + layout)
                 self.assertEqual(response.status, 200)
                 with pdf.open(stream=await response.read(), filetype="pdf") as doc:
                     self.assertEqual(len(doc), 1)
                     page = doc[0]
-                    page.draw_polyline([(173, 121), (182, 103), (195, 121), (208, 108)], width=2)
+                    page.draw_polyline([(173, 175), (182, 157), (195, 175), (208, 162)], width=2)
                     page.draw_circle((70, bubble_y), 3.6, color=None, fill=(0, 0, 0))
                     page.insert_text((310, site_y), "Math site")
                     page.insert_text((252, activity_y), "Explore geometry")

@@ -1,5 +1,19 @@
 # Current handoff · 현재 인수인계
 
+## 2026-12-23 · Original approval box · 기존 기안서 결재란
+
+[PR #11](https://github.com/Disciple-International-Christian-School/electronic-approval-system/pull/11) on `codex/paper-approval-print` now uses an upper-right table like the original school form. The filed copy has one signature cell per distinct subject on each page, then one coordinator and one principal cell. Prior authorizations for subject-only signatures retain their original scope. / PR #11에서 기존 학교 양식처럼 우측 상단에 결재 표를 배치했다. 출력 시 쪽별 실제 신청 과목마다 한 칸씩 두고 담당교사·교장 칸을 각각 하나씩 둔다. 과목 전용으로 등록한 서명은 이전 사용 범위를 유지한다.
+
+Long subject and signer names now use available width without moving the scan. Four fictional filings, including a single middle block and nonadjacent blocks, passed recognition and A4 print checks at 390 and 1280 px. / 긴 과목명과 서명자 이름은 스캔 위치를 유지한 채 남는 너비를 활용한다. 가운데 한 칸만 쓴 경우와 떨어진 두 칸을 쓴 경우를 포함해 가상 기안서 네 건의 인식과 두 화면 너비에서의 A4 출력을 확인했다.
+
+Paper print tests and Chromium rehearsal passed. Both former and current three- and four-block masters were recognized. Merge #11 before #10. Back up the approval DB before schema v5. Next, verify pen and scanner quality on paper, then the existing live CORE checks. / 결재란 인쇄 테스트와 Chromium 시연을 통과했다. 이전 및 최신 3칸·4칸 양식 모두 인식했다. #11을 먼저 병합하고 #10을 병합한다. 버전 5 적용 전 기안서 DB를 백업한다. 실제 필기와 스캐너·프린터 점검, 운영 CORE 확인이 남았다.
+
+## 2026-12-23 · In-person review · 대면 결재용 인쇄
+
+Branch `codex/paper-approval-print` builds on [PR #10](https://github.com/Disciple-International-Christian-School/electronic-approval-system/pull/10) at `858a5de`. Merge the print branch into that review branch before merging the combined changes into main. The new A4 masters keep the scanning grid and add teacher cells. Teachers register their own ink for future subject approvals. Owners and authorized reviewers can print the current decision state even after rejection. / PR #10 위에 인쇄 기능 브랜치를 만들었다. 인쇄 기능을 먼저 PR #10 브랜치에 병합하고 합쳐진 변경을 main에 반영한다. 기존 인식 영역을 유지하고 각 양식에 교사 결재란을 추가했다. 교사는 본인 서명을 등록하며 이후 승인부터 적용한다. 학생 본인과 권한이 있는 결재자·관리자는 반려 후에도 현재 결재 내역을 인쇄할 수 있다.
+
+104 local tests passed, including a skewed single-block image at each of the seven positions, mixed-page signature placement, rejected and reset decisions, old layout recovery and database upgrade. Chromium covered signature drawing and print dispatch. Two A4 pages printed to PDF at both viewport widths. Back up the approval DB before schema v4, then test [in-person printing](operations.md#print-for-in-person-review--대면-결재용-인쇄) with fictional handwriting on the school scanner and printer. Hardware checks and the previous live CORE checks remain open. / 로컬 테스트 104개를 통과했다. 일곱 위치의 단독 신청, 혼합 양식의 서명 위치, 반려·재결재, 기존 양식과 DB 업그레이드를 확인했다. Chromium에서 서명 입력과 인쇄 호출을 검증하고 두 화면 너비에서 A4 두 장으로 PDF 출력을 확인했다. 버전 4 적용 전 기안서 DB를 백업하고 학교 스캐너·프린터에서 가상 손글씨를 시험한다. 현장 기기와 기존 운영 CORE 검증은 남아 있다.
+
 ## 2026-12-23 · Roster-assisted review · 학생 후보 확인
 
 [PR #9](https://github.com/Disciple-International-Christian-School/electronic-approval-system/pull/9) merged at `7e55d24`. Branch `codex/roster-ocr-review` adds administrator-only correction for one uncertain identity field. The existing CORE lookup remains authoritative. No CORE or teacher assignment changes. / PR #9 병합본을 기준으로 기안서에서 관리자 전용 학번·이름 보정을 추가했다. 최종 신원 확인은 기존 CORE 조회를 사용하며 CORE와 교사 배정은 변경하지 않았다.

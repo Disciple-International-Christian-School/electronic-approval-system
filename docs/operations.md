@@ -32,7 +32,7 @@ Open `http://127.0.0.1:8080`. On the first run with a fresh database, the demo p
 
 1. Sign in as a student, download the form, fill one subject bubble per handwritten line, and obtain the student leader’s signature. For an isolated rehearsal, the two commands below generate a blank activity form for a fictional student and a completed sample scan. / 학생으로 로그인해 양식을 내려받는다. 손글씨 한 줄마다 해당 과목 칸 하나를 채우고 학생리더의 서명을 받는다. 격리 시연에서는 아래 명령으로 가상 학생용 양식과 작성된 예시 스캔을 만들 수 있다.
 2. Select the completed scan through file intake or use the lobby scanner described below. Keep the receipt. Subject teachers receive the form together. / 작성한 양식을 파일로 접수하거나 아래의 로비 스캐너로 제출하고 접수번호를 확인한다. 과목 선생님들께 동시에 전달된다.
-3. As a subject teacher, open a filing, confirm that the scan is read-only, and select **과목 승인** or **과목 거절**. For a rejection, check the subject name before confirming. Verify the student can see the decision and start a new filing. / 과목 선생님으로 기안서를 열어 스캔이 읽기 전용인지 확인하고 **과목 승인** 또는 **과목 거절**을 선택한다. 거절 시 과목명을 확인하고 확정한다. 학생 화면에서 결과를 확인하고 새 기안서 등록을 열어 본다.
+3. As a reviewer, open a filing, confirm that the scan is read-only, and select **과목 승인** or **과목 거절**. For a rejection, check the subject name before confirming. Verify the student can see the decision and start a new filing. / 과목 선생님으로 기안서를 열어 스캔이 읽기 전용인지 확인하고 **과목 승인** 또는 **과목 거절**을 선택한다. 거절 시 과목명을 확인하고 확정한다. 학생 화면에서 결과를 확인하고 새 기안서 등록을 열어 본다.
 4. Complete all other subjects and have the coordinator pass the surviving activities to the principal. After the principal approves, check final use eligibility. On a separate application, reject all subjects and check that routing stops before the coordinator. / 나머지 과목의 결재를 모두 마치고 담당 선생님이 승인된 내용을 교장 선생님께 보낸다. 최종 승인 후 사용 가능 여부를 확인한다. 다른 신청으로 전 과목 거절 시 담당 선생님께 넘어가지 않는지도 확인한다.
 
 ```sh
@@ -63,6 +63,13 @@ python -m approval check-scan scan.pdf
 Expect a signature mark, the correct block number and subject, and a fictional roster match. The optional three-digit case should suggest 2601 when the name reads exactly. The tool uses a temporary demo database, never files or notifies, and does not grade handwriting. Record the expected and observed values for each sheet. / 서명 흔적, 칸 번호·과목, 학번·이름을 종이와 대조한다. 세 자리 실험은 이름이 정확히 읽히면 2601이 후보로 나온다. 임시 데모 DB만 사용하며 접수나 알림은 발생하지 않는다. 손글씨 내용을 채점하지 않는다. 각 장의 실제 기입값과 판독값을 함께 기록한다.
 
 For a full rehearsal, use a fresh demo server and sign in as `office`. Upload under **기안서 접수**. Review held scans in **운영 설정 → 스캔 확인 대기 → 인식 확인·보정**. Compare both fields on the paper. If a partial number has no listed candidate, look up the four digits from the paper. Never approve an unreadable or conflicting paper. / 전체 흐름을 보려면 별도 데모 서버에서 `office`로 로그인하고 기안서 접수에서 파일을 올린다. 운영 설정의 스캔 확인 대기에서 인식 확인·보정을 연다. 학번과 이름을 모두 대조한다. 학번 일부가 누락됐고 후보가 없으면 원본의 네 자리로 조회한다. 원본이 다르거나 읽히지 않으면 재스캔 처리한다. 학번을 일부러 생략한 연습지는 후보 표시까지만 확인한다.
+
+## Print for in-person review · 대면 결재용 인쇄
+
+1. Print the [three-block](../approval/forms/subject-blocks.pdf) or [four-block](../approval/forms/subject-blocks-4.pdf) form. One block anywhere is enough. For a test, use just the second block on the first form and the fourth block on the second. / 3칸 또는 4칸 양식을 출력한다. 어느 한 칸만 작성해도 된다. 예를 들어 3칸은 둘째 칸만, 4칸은 넷째 칸만 작성한다.
+2. As a reviewer, open **내 결재 서명**. Draw or choose a tightly cropped JPG/PNG up to 5 MB on white. Check consent and save before approving. Change or remove the signature here for future approvals. Re-register if an older subject-only signature should also apply to coordinator and principal approvals. / 결재자 계정에서 **내 결재 서명**을 열고 직접 그리거나 흰 배경에 서명만 있는 5MB 이하 JPG·PNG를 선택한다. 사용 동의 후 승인 전에 저장한다. 변경과 삭제는 이후 승인에 적용한다. 과목 전용으로 등록한 기존 서명을 담당교사·교장 승인에도 사용하려면 다시 등록한다.
+3. Open the filing and choose **결재 현황 인쇄**. In the print dialog select A4 portrait. Verify one upper-right cell per requested subject on the page, then one coordinator and one principal cell. Check the receipt number and print time. Pending or rejected blocks have space for an in-person signature. Confirm the final outcome with the school before use. / 기안서 상세에서 **결재 현황 인쇄**를 눌러 A4 세로로 인쇄한다. 각 쪽 오른쪽 위에 실제 과목 수만큼 과목담당 칸이 있고 이어서 담당교사·교장 칸이 각각 하나인지 확인한다. 접수번호와 출력 시각도 확인한다. 대기·거절된 과목은 빈칸에 직접 서명받을 수 있다. 사용 전 학교의 최종 승인 여부를 확인한다.
+4. Back up the database before upgrading. Schema v5 preserves the consent scope for teacher signatures. Protect backups like the originals. No change to CORE is needed. / 배포 전에 DB를 백업한다. 버전 5는 기존 교사 서명의 사용 동의 범위를 보존한다. 백업도 원본과 같이 보호한다. CORE 변경은 없다.
 
 ## Production connections · 학교 환경 연결
 
@@ -124,6 +131,7 @@ Use `python -m approval serve --host 127.0.0.1 --port 8080` behind the proxy. Ke
 | Records · 레코드 | Contents · 보존 내용 |
 |---|---|
 | users / sessions | Staff roles, Google bindings, student UUIDs and hashed session tokens. / 교직원 역할·Google 계정 연결·학생 영구 UUID·해시 세션. |
+| teacher_signatures / subject_signatures / paper_blocks | Current teacher ink, decision snapshots and page/slot mappings. / 교사 등록 서명, 승인 시점 서명과 쪽별 신청 칸 매핑. |
 | docs / versions / scan_originals / school_scan_queue | Current reviewable PDF, revision hashes, original upload for new school forms, and unverified scans awaiting CORE or an administrator. / 현재 결재 PDF, 개정별 해시, 신규 학교 양식의 업로드 원본, CORE·관리자 확인 대기 중인 스캔. |
 | approval_tasks / approval_lines / school_status | Decisions, marks, class at filing, withdrawal and principal approval time. / 과목·단계별 결재와 활동 줄, 제출 당시 학급, 회수 여부와 교장 승인 시각. |
 | events / admin_log / decision_archive / administrative_marks | Decision and operator histories, earlier rounds and forced-rejection marks. / 결재·관리자 이력, 재결재 전 결정, 강제 거절 취소선. |

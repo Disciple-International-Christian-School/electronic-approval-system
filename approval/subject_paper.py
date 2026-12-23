@@ -14,6 +14,8 @@ from .db import Issue
 
 FORMS = Path(__file__).parent / "forms"
 TABLE_TOP, TABLE_BOTTOM = 204.7, 664.0
+# The new header adds 54 points above the original scan coordinates.
+PRINT_SHIFT = 54
 
 
 @dataclass(frozen=True)
@@ -49,8 +51,9 @@ CORNERS = np.float32([(59.6, TABLE_TOP), (535.8, TABLE_TOP),
 def render(number="", name="", *, layout=LAYOUTS["blocks"]):
     with pdf.open(layout.master) as doc:
         page = doc[0]
-        form.value_text(page, NUMBER, number)
-        form.value_text(page, NAME, name)
+        for box, value in ((NUMBER, number), (NAME, name)):
+            x0, y0, x1, y1 = box
+            form.value_text(page, (x0, y0+PRINT_SHIFT, x1, y1+PRINT_SHIFT), value)
         return doc.tobytes(garbage=4, deflate=True, no_new_id=True)
 
 
@@ -64,7 +67,8 @@ def lit_gray(image):
 @lru_cache(maxsize=len(LAYOUTS))
 def reference(layout):
     with pdf.open(layout.master) as doc:
-        return lit_gray(form.page_image(doc[0]))
+        gray = lit_gray(form.page_image(doc[0]))
+        return np.roll(gray, -PRINT_SHIFT * form.SCALE, axis=0)
 
 
 def region(image, box):
@@ -132,6 +136,13 @@ def align(image):
         matrix = cv2.getPerspectiveTransform(src, CORNERS)
         aligned = cv2.warpPerspective(np.asarray(image), matrix, (w, h),
                                       borderValue=(255, 255, 255))
+        # Preserve the taller header in the review preview. Keep the body at
+        # the historic registration coordinates used by OCR and saved strikes.
+        height = 87*form.SCALE
+        scale = 87/(87+PRINT_SHIFT)
+        header = np.array([[1,0,0], [0,scale,height*(1-scale)], [0,0,1]])
+        aligned[:height] = cv2.warpPerspective(np.asarray(image), header @ matrix, (w,height),
+                                               borderValue=(255,255,255))
         aligned = Image.fromarray(aligned)
         normalized_gray = lit_gray(aligned)
         for layout in LAYOUTS.values():
@@ -217,7 +228,7 @@ def parse(gray, layout, subjects, page_no, review, changes):
                 raise Issue(f"{position}의 과목 표시 한 칸을 확인해 주세요.")
             review.append(key)
         parts = [dict(line, is_site=True) for line in site] + activity
-        blocks.append(dict(page=page_no, row=slot, subject=correction or subject, allowed=allowed,
+        blocks.append(dict(page=page_no, row=slot, slots=layout.slots, subject=correction or subject, allowed=allowed,
                            x0=parts[0]["x0"], x1=parts[0]["x1"],
                            y0=parts[0]["y0"], y1=parts[-1]["y1"], parts=parts))
     return blocks

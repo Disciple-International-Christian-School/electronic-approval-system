@@ -171,12 +171,33 @@ async def run():
                 page.get_by_label("과목별 상태").get_by_text("과학 거절", exact=True)
             ).to_be_visible()
             await expect(button("새 기안서 등록")).to_be_visible()
+            await page.evaluate("""() => {
+              window.print = () => {
+                window.printedPages = [...document.querySelectorAll('.paper-copy img')].map(i => i.naturalWidth);
+              };
+            }""")
+            await button("결재 현황 인쇄").click()
+            await expect(button("결재 현황 인쇄")).to_be_enabled(timeout=12000)
+            assert await page.evaluate("window.printedPages?.length > 0 && window.printedPages.every(w => w > 1500)")
+            await expect(page.locator(".paper-copy")).to_have_count(0)
             await page.clock.install()
             await page.clock.fast_forward(31000)
             await expect(button("교직원 로그인")).to_be_visible()
             await expect(page.get_by_text("실험 장비 점검")).to_have_count(0)
             for person in ("teacher", "deputy", "principal"):
                 await staff(person)
+                if person == "teacher":
+                    await button("내 결재 서명").click()
+                    pad = page.get_by_label("서명 그리기")
+                    box = await pad.bounding_box()
+                    await page.mouse.move(box["x"]+30,box["y"]+30)
+                    await page.mouse.down()
+                    await page.mouse.move(box["x"]+65,box["y"]+55,steps=6)
+                    await page.mouse.move(box["x"]+94,box["y"]+21,steps=6)
+                    await page.mouse.up()
+                    await page.get_by_label("본인 서명이며",exact=False).check()
+                    await button("서명 저장").click()
+                    await expect(pad).to_have_count(0)
                 await page.locator(".docrow").click()
                 if person == "deputy":
                     await page.get_by_text(
